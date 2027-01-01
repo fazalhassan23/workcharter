@@ -40,6 +40,7 @@ A project shows as a list or a board, with filters, sorting and grouping that ca
 as views. Changes by other people appear without reloading.
 
 - The sidebar lists every space and project.
+- Descriptions and comments take Markdown for bold, lists, links and code.
 - Choosing an item opens it in a panel over the page; its address can be shared.
 - In the list, rename, assign, date, prioritise and move an item from its row.
 - Drag rows to reorder them and cards between columns, or use the controls that appear on
