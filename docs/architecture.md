@@ -34,8 +34,12 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   values first, and these are judged on the item as the same save leaves it.
 - The API reads JSON bodies only, so another site cannot submit a form to it.
 - Rate limits are kept in memory, which is enough for a single application container.
-- Background jobs will use pg-boss and live updates Socket.IO, so no Redis or message
+- Live updates use Socket.IO inside the one application container, so no Redis or message
   broker is needed.
+- An item's type is stored as its name: one of the four built in, or one from `item_types`.
+  Only epics behave differently from the rest.
+- Descriptions and comments are stored as the Markdown that was typed, and turned into
+  formatting in the browser, where HTML in them is never run.
 - Accounts are created by an admin. There is no public sign-up and no default password.
 - No telemetry.
 - A live update says only that a project changed. Browsers then ask again, so the usual
