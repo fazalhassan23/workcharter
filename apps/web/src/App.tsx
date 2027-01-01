@@ -1,6 +1,8 @@
-import { Navigate, Route, Routes, useNavigate } from 'react-router';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { useMe, useSetupStatus } from './api/session.js';
+import { ItemPanel } from './components/ItemPanel.js';
 import { Layout } from './components/Layout.js';
+import { useBackground } from './components/panel.js';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.js';
 import { HomePage } from './pages/HomePage.js';
 import { ItemPage } from './pages/ItemPage.js';
@@ -17,6 +19,8 @@ export function App() {
   const setup = useSetupStatus();
   const me = useMe();
   const navigate = useNavigate();
+  const location = useLocation();
+  const background = useBackground();
 
   if (setup.isPending || me.isPending) return <Notice>Loading…</Notice>;
   if (!setup.data || me.data === undefined) return <Notice>Cannot reach the server.</Notice>;
@@ -27,7 +31,8 @@ export function App() {
 
   return (
     <Layout me={me.data} organisationName={setup.data.organisationName}>
-      <Routes>
+      {/* while an item is open in the panel, the page behind it stays as it was */}
+      <Routes location={background ?? location}>
         <Route path="/" element={<HomePage me={me.data} />} />
         <Route path="/projects/:key" element={<ProjectPage />} />
         <Route path="/projects/:key/settings" element={<ProjectSettingsPage />} />
@@ -39,6 +44,7 @@ export function App() {
         <Route path="/password" element={<ChangePasswordPage onChanged={() => navigate('/')} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {background && <ItemPanel background={background} />}
     </Layout>
   );
 }
