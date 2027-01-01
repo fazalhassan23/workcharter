@@ -34,6 +34,16 @@ export async function send(method: Method, path: string, body?: unknown): Promis
   return response;
 }
 
+/** Sends a file as the whole request body. */
+export async function upload(path: string, file: File): Promise<void> {
+  const response = await fetch(`/api/v1${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  });
+  if (!response.ok) throw await toError(response);
+}
+
 async function toError(response: Response): Promise<ApiError> {
   if (response.status === 429) {
     return new ApiError(429, 'Too many attempts. Wait a minute and try again.');

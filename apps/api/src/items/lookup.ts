@@ -8,6 +8,16 @@ export function parseItemKey(itemKey: string): { projectKey: string; number: num
   return { projectKey: match[1], number: Number(match[2]) };
 }
 
+export async function liveItem(
+  client: Prisma.TransactionClient,
+  projectId: string,
+  number: number,
+) {
+  const item = await client.item.findFirst({ where: { projectId, number, deletedAt: null } });
+  if (!item) throw new NotFoundException();
+  return item;
+}
+
 /** Holds off other changes to the project's items until the transaction ends. */
 export async function lockProject(
   transaction: Prisma.TransactionClient,

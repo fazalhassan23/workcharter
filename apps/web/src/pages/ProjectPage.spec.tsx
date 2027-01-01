@@ -42,6 +42,8 @@ const data = {
   '/projects/WEB/items': [item],
   '/projects/WEB/views': [],
   '/projects/WEB/sprints': [],
+  '/items/WEB-1/comments': [],
+  '/items/WEB-1/attachments': [],
   '/projects/WEB/deleted-items': [],
   '/projects/WEB/assignees': [],
   '/projects/WEB/epics': [],

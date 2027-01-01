@@ -45,3 +45,5 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
 - Manual order is a number on each item. A move shifts the items after it.
 - While a sprint runs, `sprint_snapshots` records what each item counts for whenever that
   changes. The burndown is read from these, with days ending at midnight UTC.
+- Attached files are kept in the data folder, outside the database, under ids the server
+  chooses. They are always served as downloads, so an uploaded page cannot run on the site.

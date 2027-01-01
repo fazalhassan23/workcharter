@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { AttachmentsModule } from './attachments/attachments.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { CommentsModule } from './comments/comments.module.js';
 import { ConfigModule, ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -30,6 +32,8 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     FieldsModule,
     ViewsModule,
     SprintsModule,
+    CommentsModule,
+    AttachmentsModule,
     LiveModule,
     SystemModule,
     ServeStaticModule.forRootAsync({

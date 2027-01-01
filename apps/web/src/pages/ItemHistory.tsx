@@ -26,6 +26,9 @@ function describe(field: string, oldValue: string | null, newValue: string | nul
   if (field === 'created' || field === 'deleted' || field === 'restored') {
     return `${field} this item`;
   }
+  if (field === 'attachment') {
+    return newValue ? `attached ${newValue}` : `removed the file ${oldValue}`;
+  }
   // descriptions are too long to quote in a line
   if (field === 'description') return 'changed the description';
   return `changed ${field} from ${oldValue || 'nothing'} to ${newValue || 'nothing'}`;
