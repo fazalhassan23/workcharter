@@ -9,7 +9,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { input, secondaryButton } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
-import { TYPE_NAMES } from './labels.js';
+import { typeName } from './labels.js';
 import { NewSprintForm, SprintControls } from './SprintForms.js';
 import { keyBefore } from './view.js';
 
@@ -120,7 +120,7 @@ function Rows({ project, sprints, order, items }: Shared) {
                 {item.title}
               </ItemLink>
               <p className="text-sm text-muted">
-                {item.key} · {TYPE_NAMES[item.type]} ·{' '}
+                {item.key} · {typeName(item.type)} ·{' '}
                 {item.points === null ? 'not estimated' : `${item.points} points`}
               </p>
             </div>

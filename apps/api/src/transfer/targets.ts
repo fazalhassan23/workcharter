@@ -1,7 +1,7 @@
 import {
   type Field,
   type FieldValue,
-  itemTypeSchema,
+  builtInTypeSchema,
   prioritySchema,
   updateItemSchema,
   valueSchemaFor,
@@ -17,6 +17,8 @@ interface Person {
 
 export interface Context {
   statuses: { id: string; name: string }[];
+  /** Types an admin added. */
+  types: { name: string }[];
   /** Who can be given work in the project. */
   people: Person[];
 }
@@ -76,9 +78,11 @@ const STANDARD: Target[] = [
   {
     id: 'type',
     label: 'Type',
-    read: (cell, draft) => {
-      const type = itemTypeSchema.options.find((option) => same(option, cell));
-      if (!type) throw new Rejected(`${cell} is not Epic, Story, Task or Bug`);
+    read: (cell, draft, { types }) => {
+      const type = [...builtInTypeSchema.options, ...types.map(({ name }) => name)].find((option) =>
+        same(option, cell),
+      );
+      if (!type) throw new Rejected(`There is no type called ${cell}`);
       draft.type = type;
     },
   },

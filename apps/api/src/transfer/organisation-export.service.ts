@@ -16,7 +16,7 @@ export class OrganisationExportService {
   /** Written piece by piece, so that a large installation is never all in memory. */
   async *json(): AsyncGenerator<string> {
     const { client } = this.database;
-    const [settings, users, spaces, projects] = await Promise.all([
+    const [settings, users, spaces, itemTypes, projects] = await Promise.all([
       client.settings.findUnique({ where: { id: 1 } }),
       client.user.findMany({
         select: {
@@ -30,6 +30,7 @@ export class OrganisationExportService {
         orderBy: { createdAt: 'asc' },
       }),
       client.space.findMany({ orderBy: { name: 'asc' } }),
+      client.itemType.findMany({ orderBy: { name: 'asc' } }),
       client.project.findMany({
         include: {
           members: { select: { userId: true, role: true } },
@@ -55,6 +56,7 @@ export class OrganisationExportService {
       organisationName: settings?.organisationName,
       users,
       spaces,
+      itemTypes,
       projects,
     };
     yield `${JSON.stringify(head).slice(0, -1)},"items":[`;

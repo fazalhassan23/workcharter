@@ -18,7 +18,12 @@ export function useCommands(query: string): Command[] {
   const all: Command[] = [
     { name: 'Go to Home', run: go('/') },
     { name: 'Go to Notifications', run: go('/notifications') },
-    ...(me.data?.role === 'ADMIN' ? [{ name: 'Go to People', run: go('/people') }] : []),
+    ...(me.data?.role === 'ADMIN'
+      ? [
+          { name: 'Go to People', run: go('/people') },
+          { name: 'Go to Item types', run: go('/item-types') },
+        ]
+      : []),
     ...(projects.data ?? []).flatMap(({ key, name }) => [
       { name: `Open ${name}`, run: go(`/projects/${key}`) },
       { name: `Open ${name} board`, run: go(`/projects/${key}?layout=board`) },

@@ -3,8 +3,32 @@ import { isoDate } from './date.js';
 import { fieldValueSchema } from './fields.js';
 import { personSchema } from './projects.js';
 
-export const itemTypeSchema = z.enum(['EPIC', 'STORY', 'TASK', 'BUG']);
+/**
+ * Every installation has these. Only epics behave differently: they group other items.
+ * A type an admin adds behaves like a task.
+ */
+export const builtInTypeSchema = z.enum(['EPIC', 'STORY', 'TASK', 'BUG']);
+export type BuiltInType = z.infer<typeof builtInTypeSchema>;
+
+/** A built-in type, or the name of one an admin added. */
+export const itemTypeSchema = z.string().min(1).max(30);
 export type ItemType = z.infer<typeof itemTypeSchema>;
+
+export const customTypeSchema = z.object({ id: z.uuid(), name: z.string() });
+export type CustomType = z.infer<typeof customTypeSchema>;
+
+export const createTypeSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter a name')
+    .max(30, 'Use 30 characters or fewer')
+    .refine(
+      (name) => !builtInTypeSchema.options.some((type) => type === name.toUpperCase()),
+      'There is a type with this name already',
+    ),
+});
+export type CreateTypeInput = z.infer<typeof createTypeSchema>;
 
 export const prioritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
 export type Priority = z.infer<typeof prioritySchema>;

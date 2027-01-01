@@ -13,6 +13,7 @@ import {
 import { invalidField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
+import { checkType } from '../item-types/check-type.js';
 import { ProjectAccess } from '../projects/access.service.js';
 import { readValues } from './custom-values.js';
 import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-record.js';
@@ -118,6 +119,7 @@ export class ItemsService {
         : null;
       const problem = placementProblem({ type, hasChildren: false }, parent);
       if (problem) throw invalidField('parentKey', problem);
+      await checkType(transaction, type);
 
       const taken = nextItemNumber - 1;
       const { _max } = await transaction.item.aggregate({

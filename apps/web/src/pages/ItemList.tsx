@@ -5,7 +5,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { quiet, reveal } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
 import { InlineTitle } from './InlineTitle.js';
-import { TYPE_NAMES } from './labels.js';
+import { typeName } from './labels.js';
 import { MoveButtons } from './MoveButtons.js';
 import { RowControls } from './RowControls.js';
 import { keyBefore } from './view.js';
@@ -106,7 +106,7 @@ function ItemRow({ item, project, children }: RowProps) {
           <p className="text-sm text-muted">
             {[
               item.key,
-              TYPE_NAMES[item.type],
+              typeName(item.type),
               item.parent?.type === 'EPIC' && item.parent.title,
               item.points !== null && `${item.points} points`,
               total > 0 && `${done} of ${total} done`,

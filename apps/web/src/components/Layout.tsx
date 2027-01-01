@@ -52,9 +52,14 @@ export function Layout({ me, organisationName, children }: Props) {
             Notifications{unread > 0 && ` (${unread})`}
           </NavLink>
           {me.role === 'ADMIN' && (
-            <NavLink to="/people" className={link}>
-              People
-            </NavLink>
+            <>
+              <NavLink to="/people" className={link}>
+                People
+              </NavLink>
+              <NavLink to="/item-types" className={link}>
+                Item types
+              </NavLink>
+            </>
           )}
           <ProjectTree />
           <div className="mt-6 space-y-2 border-t border-line pt-3">

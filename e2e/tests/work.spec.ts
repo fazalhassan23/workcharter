@@ -132,3 +132,20 @@ test('asks before search takes you away from an unsaved comment', async ({ page 
 
   await expect(comment).toHaveValue('Not finished');
 });
+
+test('offers a type an admin has added', async ({ page }) => {
+  await page.goto('/item-types');
+  await page.getByLabel('New type').fill('Campaign');
+  await page.getByRole('button', { name: 'Add type' }).click();
+  await expect(page.getByRole('button', { name: 'Delete Campaign' })).toBeVisible();
+
+  await page.goto('/projects/WEB');
+  await page.getByRole('textbox', { name: 'New item title' }).fill('Spring launch');
+  await page.getByRole('combobox', { name: 'Type', exact: true }).first().selectOption('Campaign');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('link', { name: 'Spring launch', exact: true }).click();
+
+  await expect(page.getByRole('dialog').getByLabel('Type', { exact: true }).first()).toHaveValue(
+    'Campaign',
+  );
+});

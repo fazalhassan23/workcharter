@@ -94,11 +94,12 @@ enum SprintState {
   CLOSED
 }
 
-enum ItemType {
-  EPIC
-  STORY
-  TASK
-  BUG
+/** A kind of item that an admin added to the built-in Epic, Story, Task and Bug. */
+model ItemType {
+  id   String @id @default(uuid()) @db.Uuid
+  name String @unique
+
+  @@map("item_types")
 }
 
 enum Priority {
@@ -172,7 +173,8 @@ model Item {
   number             Int
   /** Manual order within the project, shared by everyone. */
   position           Int
-  type               ItemType
+  /** EPIC, STORY, TASK, BUG, or the name of an added type. */
+  type               String
   parentId           String?        @map("parent_id") @db.Uuid
   statusId           String         @map("status_id") @db.Uuid
   reporterId         String         @map("reporter_id") @db.Uuid

@@ -1,5 +1,6 @@
 import type { ItemSummary, Project } from '@workcharter/shared';
 import { useParams, useSearchParams } from 'react-router';
+import { useItemTypes } from '../api/item-types.js';
 import { useItems } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
@@ -44,7 +45,8 @@ function Items({ project }: { project: Project }) {
   const [view, setView] = useSearchParams();
 
   const sprints = useSprints(project.key);
-  const all = properties(project, items.data ?? [], sprints.data ?? []);
+  const types = useItemTypes().map(({ value }) => value);
+  const all = properties(project, items.data ?? [], sprints.data ?? [], types);
   const shown = applyView(items.data ?? [], all, view);
   const group = all.find((property) => property.id === view.get('group'));
   // replaced, so that typing in a filter does not fill up the back button

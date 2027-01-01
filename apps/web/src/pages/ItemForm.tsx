@@ -1,13 +1,8 @@
-import {
-  type Item,
-  itemTypeSchema,
-  prioritySchema,
-  type Project,
-  updateItemSchema,
-} from '@workcharter/shared';
+import { type Item, prioritySchema, type Project, updateItemSchema } from '@workcharter/shared';
 import { type FormEvent, useState } from 'react';
 import { useValidatedForm } from '../api/form.js';
 import { useEpics, type useUpdateItem } from '../api/items.js';
+import { useItemTypes } from '../api/item-types.js';
 import { useAssignees } from '../api/projects.js';
 import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
@@ -17,7 +12,7 @@ import { button } from '../components/styles.js';
 import { CustomField, personChoices } from './CustomField.js';
 import { Description } from './Description.js';
 import { changedFields } from './item-changes.js';
-import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
+import { PRIORITY_NAMES } from './labels.js';
 
 interface Props {
   item: Item;
@@ -32,6 +27,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
   const assignees = useAssignees(project.key);
   const epics = useEpics(project.key);
   const sprints = useSprints(project.key);
+  const types = useItemTypes();
   const { errors, check } = useValidatedForm(updateItemSchema, updateItem.error);
 
   const isSubItem = original.parent !== null && original.parent.type !== 'EPIC';
@@ -62,10 +58,17 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
               </option>
             ))}
           </SelectField>
-          <SelectField label="Type" name="type" defaultValue={original.type} error={errors.type}>
-            {itemTypeSchema.options.map((type) => (
-              <option key={type} value={type}>
-                {TYPE_NAMES[type]}
+          {/* remounted once added types arrive, so that the item's own shows as chosen */}
+          <SelectField
+            key={types.length}
+            label="Type"
+            name="type"
+            defaultValue={original.type}
+            error={errors.type}
+          >
+            {types.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
               </option>
             ))}
           </SelectField>

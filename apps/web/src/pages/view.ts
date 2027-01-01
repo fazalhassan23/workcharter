@@ -1,12 +1,13 @@
 import {
   type Field,
   type ItemSummary,
-  itemTypeSchema,
+  builtInTypeSchema,
+  type ItemType,
   prioritySchema,
   type Project,
   type Sprint,
 } from '@workcharter/shared';
-import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
+import { PRIORITY_NAMES, typeName } from './labels.js';
 
 /*
  * A view is the query string of the project page: layout, sort, group and one entry per
@@ -35,6 +36,7 @@ export function properties(
   project: Project,
   items: ItemSummary[],
   sprints: Sprint[] = [],
+  types: readonly ItemType[] = builtInTypeSchema.options,
 ): Property[] {
   const people = new Map(items.flatMap((item) => item.assignees.map((p) => [p.id, p.name])));
   const labels = [...new Set(items.flatMap((item) => item.labels))].toSorted();
@@ -49,7 +51,7 @@ export function properties(
       id: 'type',
       label: 'Type',
       values: (item) => [item.type],
-      choices: choices(TYPE_NAMES, itemTypeSchema.options),
+      choices: types.map((value) => ({ value, label: typeName(value) })),
     },
     {
       id: 'status',
