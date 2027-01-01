@@ -46,6 +46,7 @@ function projectInclude(user: User) {
   return {
     space: true,
     statuses: { orderBy: { position: 'asc' } },
+    fields: { orderBy: { position: 'asc' } },
     members: { where: { userId: user.id } },
   } satisfies Prisma.ProjectInclude;
 }

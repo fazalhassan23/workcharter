@@ -1,4 +1,12 @@
-import type { ItemType, Priority, ProjectRole, Template, Visibility } from '@workcharter/shared';
+import type {
+  FieldType,
+  ItemType,
+  Priority,
+  ProjectRole,
+  StatusCategory,
+  Template,
+  Visibility,
+} from '@workcharter/shared';
 
 export const TYPE_NAMES: Record<ItemType, string> = {
   EPIC: 'Epic',
@@ -29,3 +37,26 @@ export const PROJECT_ROLE_NAMES: Record<ProjectRole, string> = {
   LEAD: 'Lead',
   MEMBER: 'Member',
 };
+
+export const CATEGORY_NAMES: Record<StatusCategory, string> = {
+  TODO: 'To do',
+  IN_PROGRESS: 'In progress',
+  DONE: 'Done',
+};
+
+export const FIELD_TYPE_NAMES: Record<FieldType, string> = {
+  TEXT: 'Text',
+  NUMBER: 'Number',
+  DATE: 'Date',
+  SELECT: 'Single choice',
+  MULTI_SELECT: 'Multiple choice',
+  CHECKBOX: 'Checkbox',
+  PERSON: 'Person',
+  URL: 'Web address',
+};
+
+export const splitList = (text: string) =>
+  text
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);

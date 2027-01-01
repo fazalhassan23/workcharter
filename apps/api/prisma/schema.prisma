@@ -71,6 +71,17 @@ enum StatusCategory {
   DONE
 }
 
+enum FieldType {
+  TEXT
+  NUMBER
+  DATE
+  SELECT
+  MULTI_SELECT
+  CHECKBOX
+  PERSON
+  URL
+}
+
 enum ItemType {
   EPIC
   STORY
@@ -102,10 +113,13 @@ model Project {
   visibility     Visibility
   /** Only ever counts up, so an item key is never given out twice. */
   nextItemNumber Int             @default(1) @map("next_item_number")
+  /** When set, items only move between statuses along a listed transition. */
+  restrictMoves  Boolean         @default(false) @map("restrict_moves")
   space          Space           @relation(fields: [spaceId], references: [id])
   members        ProjectMember[]
   statuses       Status[]
   items          Item[]
+  fields         Field[]
 
   @@index([spaceId])
   @@map("projects")
@@ -131,6 +145,8 @@ model Status {
   position  Int
   project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   items     Item[]
+  movesFrom Transition[]   @relation("from")
+  movesTo   Transition[]   @relation("to")
 
   @@unique([projectId, name])
   @@map("statuses")
@@ -151,6 +167,8 @@ model Item {
   startDate          DateTime?      @map("start_date") @db.Date
   dueDate            DateTime?      @map("due_date") @db.Date
   labels             String[]
+  /** Values of the project's own fields, keyed by field id. */
+  custom             Json           @default("{}")
   createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz
   deletedAt          DateTime?      @map("deleted_at") @db.Timestamptz
   project            Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -191,4 +209,29 @@ model ItemEvent {
 
   @@index([itemId])
   @@map("item_events")
+}
+
+/** A move between two statuses, and what an item needs before it can make it. */
+model Transition {
+  fromId   String   @map("from_id") @db.Uuid
+  toId     String   @map("to_id") @db.Uuid
+  required String[]
+  from     Status   @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  to       Status   @relation("to", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toId])
+  @@map("transitions")
+}
+
+model Field {
+  id        String    @id @default(uuid()) @db.Uuid
+  projectId String    @map("project_id") @db.Uuid
+  name      String
+  type      FieldType
+  options   String[]
+  position  Int
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, name])
+  @@map("fields")
 }

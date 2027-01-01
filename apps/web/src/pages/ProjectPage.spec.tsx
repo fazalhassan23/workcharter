@@ -10,6 +10,7 @@ const project: Project = {
   template: 'SIMPLE',
   space: { id: 's1', name: 'Marketing' },
   statuses: [{ id: '7f1c1a52-2d0e-4a55-9a53-0d4c5b0e8a11', name: 'To do', category: 'TODO' }],
+  fields: [],
   canEdit: true,
   canManage: true,
 };
@@ -29,6 +30,8 @@ const item: Item = {
   startDate: null,
   labels: [],
   reporter: { id: '1', name: 'Ada' },
+  custom: {},
+  fieldPeople: [],
   childItems: [],
 };
 
@@ -76,6 +79,25 @@ describe('project and item pages', () => {
     expect(await screen.findByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Status of WEB-1' })).toBeDisabled();
+  });
+
+  it('sends a custom value in the type of its field', async () => {
+    const cost = { id: '2b1c7a10-8f2e-4a8d-9d6b-6a1f3c9b7e21', name: 'Cost' };
+    const fields = [{ ...cost, type: 'NUMBER', options: [] }];
+    const fetch = renderApp(
+      { me: admin, data: { ...data, '/projects/WEB': { ...project, fields } } },
+      '/items/WEB-1',
+    );
+    await heading('WEB-1 Write the copy');
+
+    fireEvent.change(screen.getByLabelText('Cost'), { target: { value: '12.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(sent(fetch, 'PATCH').map(({ body }) => body)).toEqual([
+        { custom: { [cost.id]: 12.5 } },
+      ]),
+    );
   });
 
   it('saves only the fields that were changed', async () => {

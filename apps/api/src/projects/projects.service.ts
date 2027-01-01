@@ -11,6 +11,7 @@ import type {
 import { invalidField, isPrismaError, takenField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { User } from '../generated/prisma/client.js';
+import { toField } from '../fields/to-field.js';
 import { type Access, ProjectAccess } from './access.service.js';
 import { assignableIn, canEdit } from './permissions.js';
 import { TEMPLATE_STATUSES } from './templates.js';
@@ -125,7 +126,7 @@ export class ProjectsService {
 
 function toProject(access: Access): Project {
   const { project } = access;
-  const { key, name, visibility, template, space, statuses } = project;
+  const { key, name, visibility, template, space, statuses, fields } = project;
   return {
     key,
     name,
@@ -137,6 +138,7 @@ function toProject(access: Access): Project {
       name: status.name,
       category: status.category,
     })),
+    fields: fields.map(toField),
     canEdit: access.canEdit,
     canManage: access.canManage,
   };

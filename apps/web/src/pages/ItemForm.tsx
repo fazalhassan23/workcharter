@@ -13,6 +13,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, input } from '../components/styles.js';
+import { CustomField, personChoices } from './CustomField.js';
 import { changedFields } from './item-changes.js';
 import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
 
@@ -40,7 +41,9 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const changes = check(changedFields(original, new FormData(event.currentTarget)));
+    const changes = check(
+      changedFields(original, project.fields, new FormData(event.currentTarget)),
+    );
     if (changes) updateItem.mutate({ key: original.key, changes }, { onSuccess: onSaved });
   }
 
@@ -101,6 +104,20 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
             </SelectField>
           )}
         </div>
+        {project.fields.length > 0 && (
+          <div className="grid gap-4 sm:grid-cols-3">
+            {project.fields.map((field) => (
+              // remounted once the names arrive, so a chosen person shows as selected
+              <CustomField
+                key={`${field.id} ${assignees.data?.length}`}
+                field={field}
+                value={original.custom[field.id]}
+                people={personChoices(original.fieldPeople, assignees.data ?? [])}
+                error={errors[`custom.${field.id}`]}
+              />
+            ))}
+          </div>
+        )}
         <Field
           label="Labels"
           name="labels"
