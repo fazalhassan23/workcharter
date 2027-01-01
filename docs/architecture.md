@@ -53,5 +53,7 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   chooses. They are always served as downloads, so an uploaded page cannot run on the site.
 - Notifications are rows in the database. When a mail server is set, a timer emails the
   unsent ones, so there is no separate queue to run and nothing is lost on a restart.
+- The download of all data is written item by item, so that a large installation is never
+  all in memory.
 - Search matches parts of words with PostgreSQL trigram indexes, so no search server is
   needed and results are filtered by the same access rules as everything else.
