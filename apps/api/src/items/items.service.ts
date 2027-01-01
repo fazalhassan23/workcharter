@@ -115,6 +115,7 @@ export class ItemsService {
           statusId: status.id,
           reporterId: user.id,
           events: { create: { actorId: user.id, field: 'created' } },
+          watchers: { create: { userId: user.id } },
         },
       });
       return taken;

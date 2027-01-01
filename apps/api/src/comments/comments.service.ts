@@ -3,6 +3,7 @@ import type { Comment, CommentInput } from '@workcharter/shared';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { liveItem, parseItemKey } from '../items/lookup.js';
+import { announce, watch } from '../notifications/announce.js';
 import { ProjectAccess } from '../projects/access.service.js';
 
 const include = { author: { select: { id: true, name: true } } } satisfies Prisma.CommentInclude;
@@ -28,7 +29,7 @@ export class CommentsService {
   ) {}
 
   async list(user: User, itemKey: string): Promise<Comment[]> {
-    const item = await this.item(user, itemKey);
+    const { item } = await this.item(user, itemKey);
     const comments = await this.database.client.comment.findMany({
       where: { itemId: item.id },
       include,
@@ -38,20 +39,41 @@ export class CommentsService {
   }
 
   async add(user: User, itemKey: string, { body }: CommentInput): Promise<Comment> {
-    const item = await this.item(user, itemKey);
-    const comment = await this.database.client.comment.create({
-      data: { itemId: item.id, authorId: user.id, body },
-      include,
+    const { project, item } = await this.item(user, itemKey);
+    const comment = await this.database.client.$transaction(async (transaction) => {
+      const created = await transaction.comment.create({
+        data: { itemId: item.id, authorId: user.id, body },
+        include,
+      });
+      await watch(transaction, item.id, [user.id]);
+      await announce(transaction, {
+        project,
+        itemId: item.id,
+        actorId: user.id,
+        text: body,
+        watchers: 'COMMENTED',
+      });
+      return created;
     });
     return toComment(comment);
   }
 
   async edit(user: User, itemKey: string, id: string, { body }: CommentInput): Promise<Comment> {
-    await this.own(user, itemKey, id);
-    const comment = await this.database.client.comment.update({
-      where: { id },
-      data: { body, editedAt: new Date() },
-      include,
+    const { project, item, comment: before } = await this.own(user, itemKey, id);
+    const comment = await this.database.client.$transaction(async (transaction) => {
+      // only people the edit newly names hear about it
+      await announce(transaction, {
+        project,
+        itemId: item.id,
+        actorId: user.id,
+        text: body,
+        textBefore: before.body,
+      });
+      return transaction.comment.update({
+        where: { id },
+        data: { body, editedAt: new Date() },
+        include,
+      });
     });
     return toComment(comment);
   }
@@ -64,11 +86,11 @@ export class CommentsService {
   private async item(user: User, itemKey: string) {
     const { projectKey, number } = parseItemKey(itemKey);
     const { project } = await this.access.find(user, projectKey);
-    return liveItem(this.database.client, project.id, number);
+    return { project, item: await liveItem(this.database.client, project.id, number) };
   }
 
-  private async own(user: User, itemKey: string, id: string): Promise<void> {
-    const item = await this.item(user, itemKey);
+  private async own(user: User, itemKey: string, id: string) {
+    const { project, item } = await this.item(user, itemKey);
     const comment = await this.database.client.comment.findFirst({
       where: { id, itemId: item.id },
     });
@@ -76,5 +98,6 @@ export class CommentsService {
     if (comment.authorId !== user.id) {
       throw new ForbiddenException('Only the author can change a comment');
     }
+    return { project, item, comment };
   }
 }

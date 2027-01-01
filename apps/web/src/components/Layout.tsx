@@ -1,6 +1,7 @@
 import type { User } from '@workcharter/shared';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
+import { useNotifications } from '../api/notifications.js';
 import { useSignOut } from '../api/session.js';
 import { secondaryButton } from './styles.js';
 
@@ -14,6 +15,8 @@ const link = 'rounded px-1 hover:underline aria-[current=page]:font-semibold';
 
 export function Layout({ me, organisationName, children }: Props) {
   const signOut = useSignOut();
+  const notifications = useNotifications();
+  const unread = notifications.data?.filter((each) => !each.read).length ?? 0;
 
   return (
     <>
@@ -25,6 +28,9 @@ export function Layout({ me, organisationName, children }: Props) {
           <span className="mr-auto font-semibold">{organisationName}</span>
           <NavLink to="/" className={link}>
             Home
+          </NavLink>
+          <NavLink to="/notifications" className={link}>
+            Notifications{unread > 0 && ` (${unread})`}
           </NavLink>
           {me.role === 'ADMIN' && (
             <NavLink to="/people" className={link}>

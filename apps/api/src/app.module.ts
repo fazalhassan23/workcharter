@@ -9,6 +9,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { FieldsModule } from './fields/fields.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { LiveModule } from './live/live.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SetupModule } from './setup/setup.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
@@ -34,6 +35,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     SprintsModule,
     CommentsModule,
     AttachmentsModule,
+    NotificationsModule,
     LiveModule,
     SystemModule,
     ServeStaticModule.forRootAsync({

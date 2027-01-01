@@ -4,8 +4,8 @@ Self-hosted project management that aims to combine the structure of Jira with t
 ease of ClickUp. Free and open source.
 
 **Status:** early development. You can install it, manage accounts, and organise work
-into spaces, projects and items, with list and board views, sprints and reports, comments and
-attachments. Notifications, search and CSV import and export are still to come.
+into spaces, projects and items, with list and board views, sprints and reports, comments,
+attachments and notifications. Search and CSV import and export are still to come.
 
 ## Run it
 

@@ -4,6 +4,7 @@ import { Layout } from './components/Layout.js';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.js';
 import { HomePage } from './pages/HomePage.js';
 import { ItemPage } from './pages/ItemPage.js';
+import { NotificationsPage } from './pages/NotificationsPage.js';
 import { ProjectPage } from './pages/ProjectPage.js';
 import { ProjectSettingsPage } from './pages/ProjectSettingsPage.js';
 import { ReportsPage } from './pages/ReportsPage.js';
@@ -32,6 +33,7 @@ export function App() {
         <Route path="/projects/:key/settings" element={<ProjectSettingsPage />} />
         <Route path="/projects/:key/sprints" element={<SprintsPage />} />
         <Route path="/projects/:key/reports" element={<ReportsPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/items/:itemKey" element={<ItemPage />} />
         {me.data.role === 'ADMIN' && <Route path="/people" element={<UsersPage me={me.data} />} />}
         <Route path="/password" element={<ChangePasswordPage onChanged={() => navigate('/')} />} />

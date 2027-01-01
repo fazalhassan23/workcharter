@@ -28,3 +28,13 @@ export function assignableIn(project: {
     OR: [{ role: 'ADMIN' }, { memberships: { some: { projectId: project.id } } }],
   };
 }
+
+/** Who can see a project, and so be told about what happens in it. */
+export function viewersOf(project: { id: string; visibility: Visibility }): Prisma.UserWhereInput {
+  const named: Prisma.UserWhereInput[] = [
+    { role: 'ADMIN' },
+    { memberships: { some: { projectId: project.id } } },
+  ];
+  if (project.visibility === 'ORGANISATION') named.push({ role: 'MEMBER' });
+  return { active: true, OR: named };
+}
