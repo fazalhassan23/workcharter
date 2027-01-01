@@ -1,0 +1,65 @@
+import { historyPageSchema } from '@workcharter/shared';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { eraseUser, exportUser } from '../src/cli/user-data.js';
+import { DatabaseService } from '../src/database/database.service.js';
+import { startApp, type TestApp } from './app.js';
+import { account, createSpace, getItem, type Session, setUp } from './session.js';
+
+let server: TestApp;
+let database: DatabaseService;
+let admin: Session;
+let member: Session;
+
+beforeAll(async () => {
+  server = await startApp();
+  database = server.app.get(DatabaseService);
+  admin = await setUp(server);
+  const spaceId = await createSpace(admin, 'Marketing');
+  await admin
+    .post('/api/v1/projects')
+    .send({ spaceId, name: 'Website', key: 'WEB', template: 'SIMPLE', visibility: 'ORGANISATION' })
+    .expect(201);
+  const mia = await account(server, admin, 'Mia');
+  member = mia.session;
+  await admin.post('/api/v1/projects/WEB/items').send({ title: 'Write the copy' }).expect(201);
+  await admin
+    .patch('/api/v1/items/WEB-1')
+    .send({ assigneeIds: [mia.id] })
+    .expect(200);
+  await member.post('/api/v1/items/WEB-1/comments').send({ body: 'On it' }).expect(201);
+});
+
+afterAll(async () => {
+  await server.stop();
+});
+
+describe('one person’s data', () => {
+  it('can be exported without anything that signs them in', async () => {
+    const data = await exportUser(database, 'MIA@example.com');
+
+    expect(data).toMatchObject({
+      name: 'Mia',
+      assignments: [{ item: { title: 'Write the copy' } }],
+      comments: [{ body: 'On it' }],
+    });
+    expect(JSON.stringify(data)).not.toMatch(/password|hash/i);
+    expect(await exportUser(database, 'nobody@example.com')).toBeNull();
+  });
+
+  it('can be erased, leaving their work under a placeholder', async () => {
+    const placeholder = await eraseUser(database, 'mia@example.com');
+
+    await member.get('/api/v1/auth/me').expect(401);
+    expect(await exportUser(database, 'mia@example.com')).toBeNull();
+    const item = await getItem(admin, 'WEB-1');
+    expect(item.assignees.map(({ name }) => name)).toEqual([placeholder]);
+    const history = await admin.get('/api/v1/items/WEB-1/history').expect(200);
+    const { events } = historyPageSchema.parse(history.body);
+    expect(events.find((event) => event.field === 'assignees')?.newValue).toBe(placeholder);
+    expect(JSON.stringify(events)).not.toContain('Mia');
+  });
+
+  it('keeps the last admin', async () => {
+    await expect(eraseUser(database, 'ada@example.com')).rejects.toThrow('only active admin');
+  });
+});

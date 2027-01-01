@@ -17,6 +17,25 @@ Set these in `deploy/.env`, then run `docker compose -f deploy/compose.yaml up -
 | `WORKCHARTER_MAIL_FROM`           | `workcharter@localhost` | Sender of those emails                         |
 | `WORKCHARTER_PUBLIC_URL`          | unset                   | Address of the site, for links in those emails |
 
+## A person's data
+
+To hand someone a copy of what is held about them, as JSON:
+
+```sh
+docker compose -f deploy/compose.yaml exec app node dist/cli/export-user.js someone@example.com
+```
+
+To erase them when they ask, or after they leave:
+
+```sh
+docker compose -f deploy/compose.yaml exec app node dist/cli/erase-user.js someone@example.com --yes
+```
+
+This removes their name, email address, password, sessions, memberships, private views and
+notifications, and cannot be undone. Their items, comments and files stay under a
+placeholder name. It does not search free text, so a name written in a title, description
+or comment stays, and older backups still hold everything.
+
 ## Back up
 
 ```sh
