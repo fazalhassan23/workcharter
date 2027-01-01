@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isoDate } from './date.js';
 
 export const sprintStateSchema = z.enum(['PLANNED', 'ACTIVE', 'CLOSED']);
 export type SprintState = z.infer<typeof sprintStateSchema>;
@@ -10,7 +11,7 @@ export const createSprintSchema = z.object({ name, goal: goal.default('') });
 export type CreateSprintInput = z.input<typeof createSprintSchema>;
 
 export const startSprintSchema = z
-  .object({ startDate: z.iso.date('Enter a date'), endDate: z.iso.date('Enter a date') })
+  .object({ startDate: isoDate, endDate: isoDate })
   .refine((sprint) => sprint.endDate >= sprint.startDate, {
     path: ['endDate'],
     message: 'The end date is before the start date',

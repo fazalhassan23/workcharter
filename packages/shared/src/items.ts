@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isoDate } from './date.js';
 import { fieldValueSchema } from './fields.js';
 import { personSchema } from './projects.js';
 
@@ -13,7 +14,7 @@ export const RESTORE_DAYS = 30;
 
 const title = z.string().trim().min(1, 'Enter a title').max(255, 'Use 255 characters or fewer');
 const description = z.string().max(20_000, 'Use 20,000 characters or fewer');
-const date = z.iso.date('Enter a date').nullable();
+const date = isoDate.nullable();
 const labels = z
   .array(z.string().trim().min(1).max(50, 'Keep labels to 50 characters or fewer'))
   .max(20, 'Use 20 labels or fewer')

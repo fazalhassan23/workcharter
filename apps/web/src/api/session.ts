@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type ChangePasswordInput,
   type SetupInput,
@@ -50,17 +50,19 @@ export function useSignIn() {
   });
 }
 
+export function forgetSession(client: QueryClient) {
+  client.setQueryData(ME_KEY, null);
+  // Drop everything else the signed-out user could see. The two queries that stay
+  // are on screen, and removing them would leave the page showing the old answer.
+  const keep: unknown[] = [SETUP_KEY[0], ME_KEY[0]];
+  client.removeQueries({ predicate: ({ queryKey }) => !keep.includes(queryKey[0]) });
+}
+
 export function useSignOut() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: () => send('POST', '/auth/logout'),
-    onSuccess: () => {
-      client.setQueryData(ME_KEY, null);
-      // Drop everything else the signed-out user could see. The two queries that stay
-      // are on screen, and removing them would leave the page showing the old answer.
-      const keep: unknown[] = [SETUP_KEY[0], ME_KEY[0]];
-      client.removeQueries({ predicate: ({ queryKey }) => !keep.includes(queryKey[0]) });
-    },
+    onSuccess: () => forgetSession(client),
   });
 }
 
