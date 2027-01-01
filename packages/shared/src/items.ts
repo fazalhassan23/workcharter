@@ -101,6 +101,15 @@ export const itemRefSchema = z.object({
 });
 export type ItemRef = z.infer<typeof itemRefSchema>;
 
+/** An open item given to the person asking, wherever it is. */
+export const myItemSchema = itemRefSchema.extend({
+  projectName: z.string(),
+  statusName: z.string(),
+  priority: prioritySchema,
+  dueDate: z.string().nullable(),
+});
+export type MyItem = z.infer<typeof myItemSchema>;
+
 export const itemSummarySchema = itemRefSchema.extend({
   statusId: z.string(),
   priority: prioritySchema,

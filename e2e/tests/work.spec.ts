@@ -165,3 +165,14 @@ test('changes several ticked items at once', async ({ page }) => {
   await expect(page.getByLabel('Priority of BULK-2')).toHaveValue('URGENT');
   await expect(page.getByLabel('Priority of BULK-3')).toHaveValue('MEDIUM');
 });
+
+test('shows on the home page what is assigned to me', async ({ page }) => {
+  await post(page.request, '/projects/WEB/items', { title: 'For the home page' });
+  await page.goto('/projects/WEB');
+  const row = page.getByRole('listitem').filter({ hasText: 'For the home page' });
+  await row.getByRole('combobox', { name: /Assignee of/ }).selectOption({ index: 1 });
+
+  await page.goto('/');
+
+  await expect(page.getByRole('link', { name: 'For the home page', exact: true })).toBeVisible();
+});
