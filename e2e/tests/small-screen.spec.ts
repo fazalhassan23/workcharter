@@ -4,9 +4,13 @@ import { post } from './data.js';
 test.use({ viewport: { width: 375, height: 740 } });
 
 test('never makes a phone scroll sideways', async ({ page }) => {
-  await post(page.request, '/projects/WEB/items', {
+  const item = await post<{ key: string }>(page.request, '/projects/WEB/items', {
     title: 'A_title_with_no_spaces_that_goes_on_and_on_and_on_to_see_what_a_narrow_screen_does',
   });
+  const changed = await page.request.patch(`/api/v1/items/${item.key}`, {
+    data: { description: `\`\`\`\n${'code '.repeat(60)}\n\`\`\``, descriptionVersion: 1 },
+  });
+  expect(changed.ok()).toBe(true);
 
   for (const path of [
     '/',
@@ -17,6 +21,7 @@ test('never makes a phone scroll sideways', async ({ page }) => {
     '/projects/WEB/settings',
     '/people',
     '/notifications',
+    `/items/${item.key}`,
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
