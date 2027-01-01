@@ -6,6 +6,7 @@
     "suspicious": "error"
   },
   "rules": {
+    "vitest/expect-expect": ["error", { "assertFunctionNames": ["expect", "**.expect"] }],
     "typescript/no-floating-promises": "error",
     "typescript/no-explicit-any": "error",
     "typescript/no-extraneous-class": "off",

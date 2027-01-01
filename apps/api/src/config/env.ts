@@ -5,6 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(8080),
   /** Folder holding the built web app. Unset in development, where Vite serves it. */
   WEB_ROOT: z.string().optional(),
+  /** Set to true behind a reverse proxy, to trust its X-Forwarded-* headers. */
+  TRUST_PROXY: z.stringbool().default(false),
   APP_VERSION: z.string().default('dev'),
 });
 

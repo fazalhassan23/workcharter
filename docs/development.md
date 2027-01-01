@@ -15,10 +15,21 @@ docker run -d --name workcharter-db -p 5432:5432 \
   postgres:17-alpine
 
 export DATABASE_URL=postgresql://workcharter:password@localhost:5432/workcharter
+pnpm --filter @workcharter/api exec prisma migrate deploy
 pnpm dev
 ```
 
+The API prints the setup code when it starts on an empty database.
+
 The web app runs on <http://localhost:5173> and forwards `/api` to the API on port 8080.
+
+## Database changes
+
+Edit `apps/api/prisma/schema.prisma`, then create a migration:
+
+```sh
+pnpm --filter @workcharter/api exec prisma migrate dev --name what-changed
+```
 
 ## Commands
 

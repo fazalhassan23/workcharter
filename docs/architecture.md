@@ -18,6 +18,12 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
 
 - One installation holds one organisation, so records carry no tenant column.
 - The API lives under `/api/v1` and checks permissions on every request.
+- Sign-in uses server-side sessions in an `HttpOnly`, `SameSite=Strict` cookie, and the
+  database keeps only a digest of each token. Passwords are hashed with Argon2id.
+- Every route needs a session unless it is marked `@Public()`. `@AdminOnly()` routes
+  answer 404 to everyone else.
+- The API reads JSON bodies only, so another site cannot submit a form to it.
+- Rate limits are kept in memory, which is enough for a single application container.
 - Background jobs will use pg-boss and live updates Socket.IO, so no Redis or message
   broker is needed.
 - Accounts are created by an admin. There is no public sign-up and no default password.
