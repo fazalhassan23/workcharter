@@ -20,6 +20,8 @@ beforeAll(async () => {
     .send({ spaceId, name: 'Website', key: 'WEB', template: 'SIMPLE', visibility: 'ORGANISATION' })
     .expect(201);
   const mia = await account(server, admin, 'Mia');
+  // a comma, as names are listed with commas between them in an item's history
+  await database.client.user.update({ where: { id: mia.id }, data: { name: 'Lee, Mia' } });
   member = mia.session;
   await admin.post('/api/v1/projects/WEB/items').send({ title: 'Write the copy' }).expect(201);
   await admin
@@ -38,7 +40,7 @@ describe('one person’s data', () => {
     const data = await exportUser(database, 'MIA@example.com');
 
     expect(data).toMatchObject({
-      name: 'Mia',
+      name: 'Lee, Mia',
       assignments: [{ item: { title: 'Write the copy' } }],
       comments: [{ body: 'On it' }],
     });
@@ -57,6 +59,17 @@ describe('one person’s data', () => {
     const { events } = historyPageSchema.parse(history.body);
     expect(events.find((event) => event.field === 'assignees')?.newValue).toBe(placeholder);
     expect(JSON.stringify(events)).not.toContain('Mia');
+  });
+
+  it('answers a sign-in to the erased account like any wrong password', async () => {
+    const erased = await database.client.user.findFirstOrThrow({
+      where: { email: { startsWith: 'removed-' } },
+    });
+
+    await admin
+      .post('/api/v1/auth/login')
+      .send({ email: erased.email, password: 'a guess' })
+      .expect(401);
   });
 
   it('keeps the last admin', async () => {
