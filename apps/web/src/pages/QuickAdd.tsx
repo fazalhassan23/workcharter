@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { useCreateItem } from '../api/items.js';
 import { useValidatedForm } from '../api/form.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { button, input } from '../components/styles.js';
 import { TYPE_NAMES } from './labels.js';
 
@@ -50,6 +51,17 @@ export function QuickAdd({ projectKey, label, parentKey, types = itemTypeSchema.
         </button>
       </div>
       {errors.title && <p className="text-sm text-danger">{errors.title}</p>}
+      {/* a new item goes to the end, which a long list does not show */}
+      <output className="block text-sm text-muted">
+        {createItem.data && (
+          <>
+            Added{' '}
+            <ItemLink itemKey={createItem.data.key} className="underline">
+              {createItem.data.key}: {createItem.data.title}
+            </ItemLink>
+          </>
+        )}
+      </output>
     </form>
   );
 }

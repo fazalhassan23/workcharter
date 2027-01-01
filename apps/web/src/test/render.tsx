@@ -17,7 +17,7 @@ export const admin: User = {
 interface Server {
   setupRequired?: boolean;
   me?: User;
-  /** Bodies to answer with, by path below `/api/v1`. */
+  /** Bodies to answer with, by path below `/api/v1`, or by method and path. */
   data?: Record<string, unknown>;
 }
 
@@ -30,15 +30,17 @@ export function renderApp({ setupRequired = false, me, data = {} }: Server, path
     '/projects': [],
     ...data,
   };
-  const answer = (url: string) => {
+  const answer = (url: string, method = 'GET') => {
     const route = url.replace('/api/v1', '');
     if (route === '/auth/logout') return new Response(null, { status: 204 });
+    const byMethod = `${method} ${route}`;
+    if (byMethod in answers) return Response.json(answers[byMethod]);
     if (route in answers) return Response.json(answers[route]);
     if (route === '/auth/me' && me) return Response.json(me);
     return Response.json({ message: 'Sign in' }, { status: 401 });
   };
-  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url) =>
-    Promise.resolve(answer(url)),
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url, init) =>
+    Promise.resolve(answer(url, init?.method)),
   );
   vi.stubGlobal('fetch', fetch);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

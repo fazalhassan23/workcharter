@@ -77,6 +77,19 @@ describe('project and item pages', () => {
     );
   });
 
+  it('links to an item it has just added, which may be far down the list', async () => {
+    const added = { ...item, key: 'WEB-2', title: 'Draft the home page' };
+    renderApp({ me: admin, data: { ...data, 'POST /projects/WEB/items': added } }, '/projects/WEB');
+    await heading('Website');
+
+    const title = screen.getByRole('textbox', { name: 'New item title' });
+    fireEvent.change(title, { target: { value: added.title } });
+    fireEvent.submit(title);
+
+    const link = await screen.findByRole('link', { name: 'WEB-2: Draft the home page' });
+    expect(link.getAttribute('href')).toBe('/items/WEB-2');
+  });
+
   it('offers guests nothing to change', async () => {
     const guest = { ...project, canEdit: false, canManage: false };
     renderApp(
