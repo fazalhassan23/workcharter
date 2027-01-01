@@ -63,3 +63,23 @@ describe('one person’s data', () => {
     await expect(eraseUser(database, 'ada@example.com')).rejects.toThrow('only active admin');
   });
 });
+
+describe('everything', () => {
+  it('can be downloaded by an admin, without anything that signs people in', async () => {
+    const response = await admin.get('/api/v1/export').expect(200);
+
+    expect(response.headers['content-disposition']).toContain('workcharter.json');
+    expect(response.body).toMatchObject({
+      organisationName: expect.any(String),
+      projects: [{ key: 'WEB' }],
+      items: [{ title: 'Write the copy', comments: [{ body: 'On it' }] }],
+    });
+    expect(response.text ?? JSON.stringify(response.body)).not.toMatch(/passwordHash|argon2/);
+  });
+
+  it('is refused to anyone else', async () => {
+    const other = await account(server, admin, 'Max');
+
+    await other.session.get('/api/v1/export').expect(404);
+  });
+});

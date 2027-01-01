@@ -2,6 +2,7 @@ import type { IssuedPassword, User } from '@workcharter/shared';
 import { useState } from 'react';
 import { useUsers } from '../api/users.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { secondaryButton } from '../components/styles.js';
 import { NewUserForm } from './NewUserForm.js';
 import { UserRow } from './UserRow.js';
 
@@ -40,6 +41,15 @@ export function UsersPage({ me }: { me: User }) {
           />
         ))}
       </ul>
+
+      <h2 className="mt-8 mb-2 text-lg font-medium">All data</h2>
+      <p className="mb-3 text-muted">
+        Everything in this installation as one JSON file. Passwords and the attached files
+        themselves are not in it.
+      </p>
+      <a href="/api/v1/export" download className={`inline-block ${secondaryButton}`}>
+        Download all data
+      </a>
     </>
   );
 }

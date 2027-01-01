@@ -36,6 +36,14 @@ notifications, and cannot be undone. Their items, comments and files stay under 
 placeholder name. It does not search free text, so a name written in a title, description
 or comment stays, and older backups still hold everything.
 
+## All the data
+
+Admins can download everything as one JSON file, under People, then "Download all data". It
+holds accounts, spaces, projects with their settings, and items with their comments and
+history, including deleted items and private saved views, so treat the file with care.
+Passwords, sessions, notifications and the contents of attached files are not in it. Use a
+backup, not this file, to move or restore an installation.
+
 ## Back up
 
 ```sh
