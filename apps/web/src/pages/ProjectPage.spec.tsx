@@ -1,0 +1,97 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import type { Item, Project } from '@workcharter/shared';
+import { describe, expect, it } from 'vitest';
+import { admin, heading, renderApp } from '../test/render.js';
+
+const project: Project = {
+  key: 'WEB',
+  name: 'Website',
+  visibility: 'ORGANISATION',
+  template: 'SIMPLE',
+  space: { id: 's1', name: 'Marketing' },
+  statuses: [{ id: '7f1c1a52-2d0e-4a55-9a53-0d4c5b0e8a11', name: 'To do', category: 'TODO' }],
+  canEdit: true,
+  canManage: true,
+};
+
+const item: Item = {
+  key: 'WEB-1',
+  title: 'Write the copy',
+  type: 'TASK',
+  statusId: '7f1c1a52-2d0e-4a55-9a53-0d4c5b0e8a11',
+  priority: 'MEDIUM',
+  assignees: [],
+  dueDate: null,
+  parent: null,
+  children: { done: 0, total: 0 },
+  description: 'Keep it short',
+  descriptionVersion: 3,
+  startDate: null,
+  labels: [],
+  reporter: { id: '1', name: 'Ada' },
+  childItems: [],
+};
+
+const data = {
+  '/projects/WEB': project,
+  '/projects/WEB/items': { items: [item], nextCursor: null },
+  '/projects/WEB/deleted-items': [],
+  '/projects/WEB/assignees': [],
+  '/projects/WEB/epics': [],
+  '/items/WEB-1': item,
+  '/items/WEB-1/history': [],
+};
+
+const sent = (fetch: ReturnType<typeof renderApp>, method: string) =>
+  fetch.mock.calls.flatMap(([url, init]) =>
+    init?.method === method && typeof init.body === 'string'
+      ? [{ url, body: JSON.parse(init.body) as unknown }]
+      : [],
+  );
+
+describe('project and item pages', () => {
+  it('creates an item from its title', async () => {
+    const fetch = renderApp({ me: admin, data }, '/projects/WEB');
+    await heading('Website');
+
+    const title = screen.getByRole('textbox', { name: 'New item title' });
+    fireEvent.change(title, { target: { value: 'Draft the home page' } });
+    fireEvent.submit(title);
+
+    await waitFor(() =>
+      expect(sent(fetch, 'POST')).toEqual([
+        { url: '/api/v1/projects/WEB/items', body: { title: 'Draft the home page', type: 'TASK' } },
+      ]),
+    );
+  });
+
+  it('offers guests nothing to change', async () => {
+    const guest = { ...project, canEdit: false, canManage: false };
+    renderApp(
+      { me: { ...admin, role: 'GUEST' }, data: { ...data, '/projects/WEB': guest } },
+      '/projects/WEB',
+    );
+    await heading('Website');
+
+    expect(await screen.findByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Status of WEB-1' })).toBeDisabled();
+  });
+
+  it('saves only the fields that were changed', async () => {
+    const fetch = renderApp({ me: admin, data }, '/items/WEB-1');
+    await heading('WEB-1 Write the copy');
+
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Keep it clear' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(sent(fetch, 'PATCH')).toEqual([
+        {
+          url: '/api/v1/items/WEB-1',
+          body: { description: 'Keep it clear', descriptionVersion: 3 },
+        },
+      ]),
+    );
+  });
+});

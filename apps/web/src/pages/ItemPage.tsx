@@ -1,0 +1,131 @@
+import type { Item, ItemType, Project } from '@workcharter/shared';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { ApiError } from '../api/client.js';
+import { useDeleteItem, useItem, useUpdateItem } from '../api/items.js';
+import { useProject } from '../api/projects.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { secondaryButton } from '../components/styles.js';
+import { ItemForm } from './ItemForm.js';
+import { ItemHistory } from './ItemHistory.js';
+import { ItemList } from './ItemList.js';
+import { QuickAdd } from './QuickAdd.js';
+
+const BELOW: readonly ItemType[] = ['STORY', 'TASK', 'BUG'];
+
+export function ItemPage() {
+  const { itemKey = '' } = useParams();
+  const projectKey = itemKey.split('-')[0] ?? '';
+  const item = useItem(itemKey);
+  const project = useProject(projectKey);
+  const error = item.error ?? project.error;
+
+  if (error) return <ErrorMessage error={error} />;
+  if (!item.data || !project.data) return <p>Loading…</p>;
+
+  // a new item starts with fresh fields and messages
+  return <ItemDetails key={item.data.key} item={item.data} project={project.data} />;
+}
+
+function ItemDetails({ item, project }: { item: Item; project: Project }) {
+  const updateItem = useUpdateItem();
+  const deleteItem = useDeleteItem();
+  const navigate = useNavigate();
+  // counts up to refill the form with what the server now holds
+  const [filled, setFilled] = useState(0);
+  const refill = () => setFilled((count) => count + 1);
+
+  const isSubItem = item.parent !== null && item.parent.type !== 'EPIC';
+  const conflict = updateItem.error instanceof ApiError && updateItem.error.status === 409;
+  const childName = item.type === 'EPIC' ? 'Items in this epic' : 'Sub-items';
+
+  function remove() {
+    const also =
+      item.type !== 'EPIC' && item.children.total > 0 ? ' Its sub-items go with it.' : '';
+    if (!window.confirm(`Delete ${item.key}?${also}`)) return;
+    deleteItem.mutate(item.key, { onSuccess: () => navigate(`/projects/${project.key}`) });
+  }
+
+  return (
+    <>
+      <p className="text-sm text-gray-600">
+        <Link to={`/projects/${project.key}`} className="rounded hover:underline">
+          {project.name}
+        </Link>
+        {item.parent && (
+          <>
+            {' / '}
+            <Link to={`/items/${item.parent.key}`} className="rounded hover:underline">
+              {item.parent.title}
+            </Link>
+          </>
+        )}
+      </p>
+      <h1 className="text-2xl font-semibold">
+        {item.key} {item.title}
+      </h1>
+      <p className="mb-4 text-sm text-gray-600">Reported by {item.reporter.name}</p>
+
+      {conflict && (
+        <button
+          type="button"
+          className={`${secondaryButton} mb-3`}
+          onClick={() => {
+            updateItem.reset();
+            refill();
+          }}
+        >
+          Discard my changes and reload
+        </button>
+      )}
+      <ItemForm
+        key={filled}
+        item={item}
+        project={project}
+        updateItem={updateItem}
+        onSaved={refill}
+      />
+      <output className="mt-2 block text-sm text-green-800">
+        {updateItem.isSuccess && 'Saved.'}
+      </output>
+
+      {!isSubItem && (
+        <section className="mt-8">
+          <h2 className="text-lg font-medium">{childName}</h2>
+          {item.children.total > 0 && (
+            <p className="text-sm text-gray-600">
+              {item.children.done} of {item.children.total} done
+            </p>
+          )}
+          <ItemList items={item.childItems} project={project} />
+          {project.canEdit && (
+            <div className="mt-3">
+              <QuickAdd
+                projectKey={project.key}
+                parentKey={item.key}
+                types={BELOW}
+                label={item.type === 'EPIC' ? 'New item in this epic' : 'New sub-item'}
+              />
+            </div>
+          )}
+        </section>
+      )}
+
+      <ItemHistory itemKey={item.key} />
+
+      {project.canEdit && (
+        <div className="mt-8">
+          <ErrorMessage error={deleteItem.error} />
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={remove}
+            disabled={deleteItem.isPending}
+          >
+            Delete item
+          </button>
+        </div>
+      )}
+    </>
+  );
+}

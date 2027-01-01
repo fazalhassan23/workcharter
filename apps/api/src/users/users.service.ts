@@ -2,8 +2,8 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { CreateUserInput, IssuedPassword, UpdateUserInput, User } from '@workcharter/shared';
 import { hashPassword, temporaryPassword } from '../auth/password.js';
 import { SessionService } from '../auth/session.service.js';
+import { isPrismaError, takenField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
-import { Prisma } from '../generated/prisma/client.js';
 import { toUser } from './to-user.js';
 
 @Injectable()
@@ -27,10 +27,7 @@ export class UsersService {
       return { user: toUser(user), temporaryPassword: password };
     } catch (error) {
       if (isPrismaError(error, 'P2002')) {
-        throw new ConflictException({
-          message: 'An account with this email address already exists',
-          fields: { email: 'An account with this email address already exists' },
-        });
+        throw takenField('email', 'An account with this email address already exists');
       }
       throw error;
     }
@@ -71,8 +68,4 @@ export class UsersService {
       throw error;
     }
   }
-}
-
-function isPrismaError(error: unknown, code: string): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }

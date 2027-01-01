@@ -1,0 +1,105 @@
+import { z } from 'zod';
+import { personSchema } from './projects.js';
+
+export const itemTypeSchema = z.enum(['EPIC', 'STORY', 'TASK', 'BUG']);
+export type ItemType = z.infer<typeof itemTypeSchema>;
+
+export const prioritySchema = z.enum(['LOW', 'MEDIUM', 'HIGH', 'URGENT']);
+export type Priority = z.infer<typeof prioritySchema>;
+
+/** Days a deleted item can still be restored. */
+export const RESTORE_DAYS = 30;
+
+const title = z.string().trim().min(1, 'Enter a title').max(255, 'Use 255 characters or fewer');
+const description = z.string().max(20_000, 'Use 20,000 characters or fewer');
+const date = z.iso.date('Enter a date').nullable();
+const labels = z
+  .array(z.string().trim().min(1).max(50, 'Keep labels to 50 characters or fewer'))
+  .max(20, 'Use 20 labels or fewer')
+  .transform((all) => [...new Set(all)].toSorted());
+const assigneeIds = z
+  .array(z.uuid())
+  .max(20, 'Choose 20 people or fewer')
+  .transform((all) => [...new Set(all)]);
+
+export const createItemSchema = z.object({
+  title,
+  type: itemTypeSchema.default('TASK'),
+  /** The epic the item belongs to, or the item it is a sub-item of. */
+  parentKey: z.string().optional(),
+});
+export type CreateItemInput = z.input<typeof createItemSchema>;
+
+export const updateItemSchema = z
+  .object({
+    title,
+    type: itemTypeSchema,
+    parentKey: z.string().nullable(),
+    statusId: z.uuid(),
+    priority: prioritySchema,
+    startDate: date,
+    dueDate: date,
+    labels,
+    assigneeIds,
+    description,
+    /** The version the description was edited from, so nobody's text is lost. */
+    descriptionVersion: z.number().int(),
+  })
+  .partial()
+  .refine((input) => input.description === undefined || input.descriptionVersion !== undefined, {
+    path: ['descriptionVersion'],
+    message: 'Send the version of the description you changed',
+  });
+export type UpdateItemInput = z.input<typeof updateItemSchema>;
+
+export const listItemsSchema = z.object({
+  cursor: z.coerce.number().int().positive().optional(),
+});
+export type ListItemsQuery = z.infer<typeof listItemsSchema>;
+
+export const itemRefSchema = z.object({
+  key: z.string(),
+  title: z.string(),
+  type: itemTypeSchema,
+});
+export type ItemRef = z.infer<typeof itemRefSchema>;
+
+export const itemSummarySchema = itemRefSchema.extend({
+  statusId: z.string(),
+  priority: prioritySchema,
+  assignees: z.array(personSchema),
+  dueDate: z.string().nullable(),
+  parent: itemRefSchema.nullable(),
+  /** Progress of the items directly below this one. */
+  children: z.object({ done: z.number(), total: z.number() }),
+});
+export type ItemSummary = z.infer<typeof itemSummarySchema>;
+
+export const itemSchema = itemSummarySchema.extend({
+  description: z.string(),
+  descriptionVersion: z.number(),
+  startDate: z.string().nullable(),
+  labels: z.array(z.string()),
+  reporter: personSchema,
+  childItems: z.array(itemSummarySchema),
+});
+export type Item = z.infer<typeof itemSchema>;
+
+export const itemPageSchema = z.object({
+  items: z.array(itemSummarySchema),
+  nextCursor: z.number().nullable(),
+});
+export type ItemPage = z.infer<typeof itemPageSchema>;
+
+export const deletedItemSchema = itemRefSchema.extend({ deletedAt: z.string() });
+export type DeletedItem = z.infer<typeof deletedItemSchema>;
+
+export const itemEventSchema = z.object({
+  id: z.string(),
+  actor: z.string(),
+  field: z.string(),
+  oldValue: z.string().nullable(),
+  newValue: z.string().nullable(),
+  createdAt: z.string(),
+});
+export type ItemEvent = z.infer<typeof itemEventSchema>;
