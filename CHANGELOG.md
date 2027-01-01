@@ -5,6 +5,7 @@
 - Fixed: server errors from a null character or a year 0000 date, and a page that stayed
   open after its session had run out.
 - Ctrl+K runs commands as well as finding items.
+- Search is faster on large installations.
 - Commands to export or erase one person's data.
 - Admins are warned when the site is reached over plain HTTP at a public address.
 - A sidebar with every space and project, and tabs across the pages of a project.
