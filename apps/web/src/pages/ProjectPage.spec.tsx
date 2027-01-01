@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { Item, Project } from '@workcharter/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { admin, heading, renderApp } from '../test/render.js';
 
 const project: Project = {
@@ -198,5 +198,19 @@ describe('project and item pages', () => {
         { title: 'Check the links', type: 'TASK' },
       ]),
     );
+  });
+
+  it('asks before closing the panel over something typed and not saved', async () => {
+    const confirm = vi.fn<(question: string) => boolean>(() => false);
+    vi.stubGlobal('confirm', confirm);
+    renderApp({ me: admin, data }, '/projects/WEB');
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Write the copy' }));
+    await heading('WEB-1 Write the copy');
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Half a thought' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(screen.getByRole('dialog', { name: 'Item' })).toBeInTheDocument();
   });
 });

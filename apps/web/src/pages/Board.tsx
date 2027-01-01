@@ -59,7 +59,7 @@ export function Board({ project, items, order, manual }: Props) {
   return (
     <>
       <ErrorMessage error={move.error} />
-      <div className="mt-4 flex items-start gap-3 overflow-x-auto pb-4">
+      <div className="relative mt-4 flex items-start gap-3 overflow-x-auto pb-4">
         {project.statuses.map((status) => {
           const cards = items.filter((item) => item.statusId === status.id);
           return (

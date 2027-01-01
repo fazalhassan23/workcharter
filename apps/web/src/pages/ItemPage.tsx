@@ -7,6 +7,7 @@ import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { useBackground } from '../components/panel.js';
 import { Attachments } from './Attachments.js';
 import { Comments } from './Comments.js';
 import { secondaryButton } from '../components/styles.js';
@@ -37,6 +38,8 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
   const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
   const navigate = useNavigate();
+  // in the panel, deleting goes back to the page the item was opened from
+  const background = useBackground();
   // counts up to refill the form with what the server now holds
   const [filled, setFilled] = useState(0);
   const refill = () => setFilled((count) => count + 1);
@@ -49,7 +52,10 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
     const also =
       item.type !== 'EPIC' && item.children.total > 0 ? ' Its sub-items go with it.' : '';
     if (!window.confirm(`Delete ${item.key}?${also}`)) return;
-    deleteItem.mutate(item.key, { onSuccess: () => navigate(`/projects/${project.key}`) });
+    const back = background
+      ? `${background.pathname}${background.search}`
+      : `/projects/${project.key}`;
+    deleteItem.mutate(item.key, { onSuccess: () => navigate(back) });
   }
 
   return (
