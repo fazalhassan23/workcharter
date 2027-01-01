@@ -19,7 +19,8 @@ export function configureApp(app: NestExpressApplication): void {
   app.use(securityHeaders);
   app.use(cookieParser());
   // JSON only: another site cannot send it without the browser asking permission first
-  app.useBodyParser('json');
+  // larger than the default so that a CSV file fits
+  app.useBodyParser('json', { limit: '3mb' });
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
 }

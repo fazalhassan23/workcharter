@@ -26,6 +26,8 @@
     "@prisma/client": "^7.10.1",
     "@workcharter/shared": "workspace:*",
     "cookie-parser": "^1.4.7",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
     "nodemailer": "^11.4.1",
     "prisma": "^7.10.1",
     "reflect-metadata": "^0.2.2",

@@ -21,6 +21,7 @@ import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, input, secondaryButton } from '../components/styles.js';
 import { FieldSettings } from './FieldSettings.js';
+import { ImportExport } from './ImportExport.js';
 import { PROJECT_ROLE_NAMES, VISIBILITY_NAMES } from './labels.js';
 import { StatusSettings } from './StatusSettings.js';
 import { WorkflowSettings } from './WorkflowSettings.js';
@@ -46,6 +47,7 @@ export function ProjectSettingsPage() {
       <WorkflowSettings project={project.data} />
       <FieldSettings project={project.data} />
       <Members projectKey={key} />
+      <ImportExport projectKey={key} />
     </>
   );
 }

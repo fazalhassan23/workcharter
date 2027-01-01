@@ -5,7 +5,7 @@ ease of ClickUp. Free and open source.
 
 **Status:** early development. You can install it, manage accounts, and organise work
 into spaces, projects and items, with list and board views, sprints and reports, comments,
-attachments, notifications and search (Ctrl+K). CSV import and export are still to come.
+attachments, notifications, search (Ctrl+K) and CSV import and export.
 
 ## Run it
 
@@ -44,7 +44,8 @@ close it when the time is up. **Reports** shows the burndown of a sprint and the
 of the last six.
 
 In project settings, a lead can rename, add and reorder statuses, restrict which moves are
-allowed, require details before a move, and add custom fields.
+allowed, require details before a move, and add custom fields. Settings also export the
+project as CSV, and import items from a CSV file after showing which rows would fail.
 
 | Account | Can                                                                     |
 | ------- | ----------------------------------------------------------------------- |
