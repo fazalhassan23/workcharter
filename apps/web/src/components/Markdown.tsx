@@ -21,8 +21,12 @@ const components: Components = {
   ),
 };
 
+// dozens of quotes or lists opened on one line freeze or crash the parser
+const TOO_DEEP = /^(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])[ \t])){20}/m;
+
 /** What someone typed, with its formatting. HTML in it is shown as text, never run. */
 export function Markdown({ text }: { text: string }) {
+  if (TOO_DEEP.test(text)) return <p className="markdown whitespace-pre-wrap">{text}</p>;
   return (
     <div className="markdown">
       <ReactMarkdown
