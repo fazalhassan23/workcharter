@@ -11,3 +11,4 @@ generated/
 .claude/settings.local.json
 .vitest/
 apps/api/data/
+workcharter-*.tar.gz
