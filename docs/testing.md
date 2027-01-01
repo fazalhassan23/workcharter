@@ -15,6 +15,7 @@ what was wrong and what guards them now. Add to it when you find another.
 | Leaving the panel by search, a link in it or Back with unsaved text | Lost without a word                             | Asks first                                           | `e2e/tests/work.spec.ts`         |
 | Adding an item to a long list                                       | Nothing seemed to happen, as it goes to the end | A link to it appears under the box                   | `ProjectPage.spec.tsx`           |
 | An added item type called "constructor"                             | Would have broken the page                      | Shown as typed                                       | `labels.spec.ts`                 |
+| A comment of thousands of `>` or `-` on one line                    | Crashed or froze the page for everyone          | Shown as typed                                       | `Markdown.spec.tsx`              |
 | Selecting text in a field inside a row that can be dragged          | Would drag the row                              | The row is not draggable while a field has focus     | by hand                          |
 | Dismissing the file chooser inside the item panel                   | Would close the panel                           | Ignored                                              | by hand                          |
 | Deleting an item opened from the backlog                            | Went to the item list                           | Goes back to the backlog                             | by hand                          |

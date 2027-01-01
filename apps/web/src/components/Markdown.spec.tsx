@@ -20,4 +20,12 @@ describe('formatting', () => {
 
     expect(shown).not.toMatch(/<script|javascript:|<img/);
   });
+
+  it('shows absurdly deep nesting as it was typed, which would otherwise crash the page', () => {
+    for (const opening of ['>', '- ', '1. ']) {
+      const text = `${opening.repeat(5000)}end`;
+
+      expect(html(text)).toContain('class="markdown whitespace-pre-wrap"');
+    }
+  });
 });
