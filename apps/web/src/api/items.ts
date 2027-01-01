@@ -1,4 +1,11 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  type InfiniteData,
+  type QueryClient,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import {
   type CreateItemInput,
   deletedItemSchema,
@@ -6,6 +13,8 @@ import {
   itemPageSchema,
   itemRefSchema,
   itemSchema,
+  type ItemPage,
+  type ItemSummary,
   type MoveItemInput,
   type UpdateItemInput,
 } from '@workcharter/shared';
@@ -91,15 +100,58 @@ export const useCreateItem = (projectKey: string) =>
     call(itemSchema, 'POST', `/projects/${projectKey}/items`, input),
   );
 
+/**
+ * Shows a change in the lists and boards before the server has answered, so that nothing
+ * jumps back while it is saved. A refusal is undone by fetching the lists again.
+ */
+async function showAhead(client: QueryClient, change: (items: ItemSummary[]) => ItemSummary[]) {
+  const queryKey = ['items', 'list'];
+  await client.cancelQueries({ queryKey });
+  client.setQueriesData<InfiniteData<ItemPage>>({ queryKey }, (data) => {
+    if (!data) return data;
+    const items = change(data.pages.flatMap((page) => page.items));
+    let start = 0;
+    const pages = data.pages.map((page) => {
+      const part = items.slice(start, start + page.items.length);
+      start += page.items.length;
+      return { ...page, items: part };
+    });
+    return { ...data, pages };
+  });
+}
+
+/** Only the values that a list shows as they were typed or chosen. */
+function edited(item: ItemSummary, changes: UpdateItemInput): ItemSummary {
+  return {
+    ...item,
+    title: changes.title?.trim() || item.title,
+    statusId: changes.statusId ?? item.statusId,
+    priority: changes.priority ?? item.priority,
+    dueDate: changes.dueDate === undefined ? item.dueDate : changes.dueDate,
+  };
+}
+
+function moved(items: ItemSummary[], { key, statusId, afterKey }: MoveItemInput & { key: string }) {
+  const item = items.find((each) => each.key === key);
+  if (!item) return items;
+  const others = items.filter((each) => each.key !== key);
+  const at = others.findIndex((each) => each.key === afterKey) + 1;
+  return others.toSpliced(at, 0, { ...item, statusId: statusId ?? item.statusId });
+}
+
 export function useUpdateItem() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ key, changes }: { key: string; changes: UpdateItemInput }) =>
       call(itemSchema, 'PATCH', `/items/${key}`, changes),
+    onMutate: ({ key, changes }) =>
+      showAhead(client, (items) =>
+        items.map((item) => (item.key === key ? edited(item, changes) : item)),
+      ),
     onSuccess: (item) => {
       client.setQueryData(['items', 'one', item.key], item);
-      void client.invalidateQueries({ queryKey: ['items'] });
     },
+    onSettled: () => void client.invalidateQueries({ queryKey: ['items'] }),
   });
 }
 
@@ -122,7 +174,12 @@ export function useDeleteItem() {
 export const useRestoreItem = () =>
   useItemMutation((key: string) => call(itemSchema, 'POST', `/items/${key}/restore`));
 
-export const useMoveItem = () =>
-  useItemMutation(({ key, ...move }: MoveItemInput & { key: string }) =>
-    send('POST', `/items/${key}/move`, move),
-  );
+export function useMoveItem() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ key, ...move }: MoveItemInput & { key: string }) =>
+      send('POST', `/items/${key}/move`, move),
+    onMutate: (move) => showAhead(client, (items) => moved(items, move)),
+    onSettled: () => void client.invalidateQueries({ queryKey: ['items'] }),
+  });
+}

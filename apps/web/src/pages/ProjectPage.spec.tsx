@@ -163,4 +163,40 @@ describe('project and item pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Item' })).toBeNull());
   });
+
+  it('renames and reprioritises an item from its row', async () => {
+    const fetch = renderApp({ me: admin, data }, '/projects/WEB');
+    await heading('Website');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Rename WEB-1' }));
+    const title = screen.getByRole('textbox', { name: 'Title of WEB-1' });
+    fireEvent.change(title, { target: { value: 'Write the words' } });
+    fireEvent.keyDown(title, { key: 'Enter' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Priority of WEB-1' }), {
+      target: { value: 'HIGH' },
+    });
+
+    await waitFor(() =>
+      expect(sent(fetch, 'PATCH').map(({ body }) => body)).toEqual([
+        { title: 'Write the words' },
+        { priority: 'HIGH' },
+      ]),
+    );
+  });
+
+  it('adds an item from the foot of a board column', async () => {
+    const fetch = renderApp({ me: admin, data }, '/projects/WEB?layout=board');
+    await heading('Website');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add item to To do' }));
+    const title = screen.getByRole('textbox', { name: 'New item in To do' });
+    fireEvent.change(title, { target: { value: 'Check the links' } });
+    fireEvent.submit(title);
+
+    await waitFor(() =>
+      expect(sent(fetch, 'POST').map(({ body }) => body)).toEqual([
+        { title: 'Check the links', type: 'TASK' },
+      ]),
+    );
+  });
 });

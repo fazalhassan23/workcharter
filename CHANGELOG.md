@@ -5,6 +5,8 @@
 - A sidebar with every space and project, and tabs across the pages of a project.
 - Dark mode, following the device or chosen under "Theme" in the sidebar.
 - Items open in a panel beside the list or board they were chosen from.
+- Rename, assign, date and prioritise items from their rows, drag rows and cards, and add
+  items at the foot of a board column or status group.
 - Long lists, boards and item histories load a part at a time.
 
 ## 0.1.0-beta.1
