@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 RUN corepack enable
 WORKDIR /repo
 
@@ -9,7 +9,7 @@ RUN pnpm build
 # a standalone copy of the API with production dependencies only
 RUN pnpm --filter @workcharter/api deploy --prod --legacy /app
 
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 ENV WEB_ROOT=/app/web
 ARG VERSION=dev
