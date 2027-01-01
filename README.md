@@ -39,6 +39,14 @@ Deleted items can be restored for 30 days.
 A project shows as a list or a board, with filters, sorting and grouping that can be saved
 as views. Changes by other people appear without reloading.
 
+- The sidebar lists every space and project.
+- Choosing an item opens it in a panel over the page; its address can be shared.
+- In the list, rename, assign, date, prioritise and move an item from its row.
+- Drag rows to reorder them and cards between columns, or use the controls that appear on
+  each for the same with a keyboard.
+- **+ Add item** at the foot of a column or status group adds a task right there.
+- The app follows the device's light or dark setting, or choose one under **Theme**.
+
 Plan work under **Backlog and sprints**: order the backlog, fill a sprint, start it, and
 close it when the time is up. **Reports** shows the burndown of a sprint and the velocity
 of the last six.
