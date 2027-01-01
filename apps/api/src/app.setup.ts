@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import type { NextFunction, Request, Response } from 'express';
 import { ENV } from './config/config.module.js';
+import { refuseNullCharacters } from './common/null-characters.js';
 import type { Env } from './config/env.js';
 
 /** Only `configureApp` decides which request bodies are read. */
@@ -21,6 +22,7 @@ export function configureApp(app: NestExpressApplication): void {
   // JSON only: another site cannot send it without the browser asking permission first
   // larger than the default so that a CSV file fits
   app.useBodyParser('json', { limit: '3mb' });
+  app.use(refuseNullCharacters);
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
 }

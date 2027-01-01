@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isoDate } from './date.js';
 
 export const fieldTypeSchema = z.enum([
   'TEXT',
@@ -48,7 +49,7 @@ export function valueSchemaFor({ type, options }: Field): z.ZodType<FieldValue> 
   const schemas: Record<FieldType, z.ZodType<FieldValue>> = {
     TEXT: z.string().trim().min(1).max(1000, 'Use 1,000 characters or fewer'),
     NUMBER: z.number('Enter a number'),
-    DATE: z.iso.date('Enter a date'),
+    DATE: isoDate,
     SELECT: option,
     MULTI_SELECT: z.array(option).min(1),
     CHECKBOX: z.boolean(),
