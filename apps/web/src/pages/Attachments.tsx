@@ -35,7 +35,7 @@ export function Attachments({ itemKey, canEdit }: { itemKey: string; canEdit: bo
             >
               {file.name}
             </a>
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted">
               {readableSize(file.size)}, added by {file.uploadedBy.name}
             </span>
             {canEdit && (

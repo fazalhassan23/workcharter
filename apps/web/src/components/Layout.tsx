@@ -1,10 +1,12 @@
 import type { User } from '@workcharter/shared';
-import type { ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { type ReactNode, useState } from 'react';
+import { NavLink, useLocation } from 'react-router';
 import { useNotifications } from '../api/notifications.js';
 import { useSignOut } from '../api/session.js';
 import { SearchBar } from './SearchBar.js';
-import { secondaryButton } from './styles.js';
+import { ProjectTree } from './Sidebar.js';
+import { secondaryButton, tab } from './styles.js';
+import { ThemeSelect } from './ThemeSelect.js';
 
 interface Props {
   me: User;
@@ -12,22 +14,36 @@ interface Props {
   children: ReactNode;
 }
 
-const link = 'rounded px-1 hover:underline aria-[current=page]:font-semibold';
+const link = `${tab} block`;
 
 export function Layout({ me, organisationName, children }: Props) {
   const signOut = useSignOut();
   const notifications = useNotifications();
   const unread = notifications.data?.filter((each) => !each.read).length ?? 0;
+  // on narrow screens the menu is closed again by going anywhere
+  const { pathname } = useLocation();
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
 
   return (
-    <>
-      <header className="border-b border-gray-200">
+    <div className="min-h-screen md:flex">
+      <header className="border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-r">
+        <div className="flex items-center gap-2 border-b border-line px-3 py-3 md:border-b-0">
+          <span className="mr-auto truncate font-semibold">{organisationName}</span>
+          <SearchBar />
+          <button
+            type="button"
+            className={`${secondaryButton} md:hidden`}
+            aria-expanded={open}
+            onClick={() => setOpenOn(open ? null : pathname)}
+          >
+            Menu
+          </button>
+        </div>
         <nav
           aria-label="Main"
-          className="mx-auto flex max-w-4xl flex-wrap items-center gap-4 px-4 py-3"
+          className={`${open ? 'block' : 'hidden'} border-b border-line px-2 pb-3 md:block md:border-b-0`}
         >
-          <span className="mr-auto font-semibold">{organisationName}</span>
-          <SearchBar />
           <NavLink to="/" className={link}>
             Home
           </NavLink>
@@ -39,20 +55,24 @@ export function Layout({ me, organisationName, children }: Props) {
               People
             </NavLink>
           )}
-          <NavLink to="/password" className={link}>
-            Password
-          </NavLink>
-          <button
-            type="button"
-            className={secondaryButton}
-            onClick={() => signOut.mutate()}
-            disabled={signOut.isPending}
-          >
-            Sign out
-          </button>
+          <ProjectTree />
+          <div className="mt-6 space-y-2 border-t border-line pt-3">
+            <ThemeSelect />
+            <NavLink to="/password" className={link}>
+              Password
+            </NavLink>
+            <button
+              type="button"
+              className={`${link} w-full text-left`}
+              onClick={() => signOut.mutate()}
+              disabled={signOut.isPending}
+            >
+              Sign out
+            </button>
+          </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
-    </>
+      <main className="mx-auto w-full max-w-5xl min-w-0 px-4 py-6 md:px-8">{children}</main>
+    </div>
   );
 }

@@ -15,7 +15,7 @@ export function NotificationsPage() {
     <>
       <h1 className="text-2xl font-semibold">Notifications</h1>
       <ErrorMessage error={markRead.error} />
-      {notifications.data.length === 0 && <p className="mt-4 text-gray-600">Nothing yet.</p>}
+      {notifications.data.length === 0 && <p className="mt-4 text-muted">Nothing yet.</p>}
       {notifications.data.some((each) => !each.read) && (
         <button
           type="button"
@@ -25,7 +25,7 @@ export function NotificationsPage() {
           Mark all as read
         </button>
       )}
-      <ul className="mt-3 divide-y divide-gray-200">
+      <ul className="mt-3 divide-y divide-line">
         {notifications.data.map((each) => (
           <li key={each.id} className="py-2">
             <Link
@@ -38,7 +38,7 @@ export function NotificationsPage() {
               {each.actor} {NOTIFICATION_PHRASES[each.kind]} {each.itemKey} {each.itemTitle}
               {!each.read && <span className="sr-only"> (unread)</span>}
             </Link>
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted">
               <time dateTime={each.createdAt}>{new Date(each.createdAt).toLocaleString()}</time>
             </p>
           </li>

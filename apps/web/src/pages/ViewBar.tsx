@@ -36,7 +36,7 @@ export function ViewBar({ projectKey, properties, view, onChange, canSave }: Pro
           <button
             key={name}
             type="button"
-            className={`${secondaryButton} capitalize aria-pressed:bg-blue-100`}
+            className={`${secondaryButton} capitalize aria-pressed:bg-accent-soft`}
             aria-pressed={layout === name}
             onClick={() => set('layout', name)}
           >
@@ -153,7 +153,7 @@ function SavedViews({ projectKey, view, onChange, canSave }: Omit<Props, 'proper
             >
               {saved.name}
             </button>
-            {saved.shared && <span className="text-sm text-gray-600">shared</span>}
+            {saved.shared && <span className="text-sm text-muted">shared</span>}
             {saved.canDelete && (
               <button
                 type="button"
@@ -182,7 +182,7 @@ function SavedViews({ projectKey, view, onChange, canSave }: Omit<Props, 'proper
           <button type="submit" className={secondaryButton} disabled={create.isPending}>
             Save view
           </button>
-          {errors.name && <p className="text-sm text-red-700">{errors.name}</p>}
+          {errors.name && <p className="text-sm text-danger">{errors.name}</p>}
         </form>
       )}
     </details>

@@ -11,9 +11,9 @@ export function DeletedItems({ projectKey }: { projectKey: string }) {
   return (
     <details className="mt-8">
       <summary className="cursor-pointer font-medium">Deleted items</summary>
-      <p className="mt-2 text-sm text-gray-600">These can be restored for {RESTORE_DAYS} days.</p>
+      <p className="mt-2 text-sm text-muted">These can be restored for {RESTORE_DAYS} days.</p>
       <ErrorMessage error={restore.error} />
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {deleted.data.map((item) => (
           <li key={item.key} className="flex items-center gap-3 py-2">
             <span className="flex-1">

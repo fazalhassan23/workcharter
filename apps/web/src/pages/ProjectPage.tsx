@@ -1,5 +1,5 @@
 import type { ItemSummary, Project } from '@workcharter/shared';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useItems } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
@@ -7,6 +7,7 @@ import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Board } from './Board.js';
 import { DeletedItems } from './DeletedItems.js';
+import { ProjectHeader } from './ProjectHeader.js';
 import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
 import { applyView, groupBy, properties } from './view.js';
@@ -22,21 +23,7 @@ export function ProjectPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-600">{project.data.space.name}</p>
-      <div className="flex flex-wrap items-center gap-4">
-        <h1 className="mr-auto text-2xl font-semibold">{project.data.name}</h1>
-        <Link to={`/projects/${key}/sprints`} className="rounded hover:underline">
-          Backlog and sprints
-        </Link>
-        <Link to={`/projects/${key}/reports`} className="rounded hover:underline">
-          Reports
-        </Link>
-        {project.data.canManage && (
-          <Link to={`/projects/${key}/settings`} className="rounded hover:underline">
-            Project settings
-          </Link>
-        )}
-      </div>
+      <ProjectHeader project={project.data} />
 
       {project.data.canEdit && (
         <div className="mt-6">
@@ -77,7 +64,7 @@ function Items({ project }: { project: Project }) {
       {items.isPending && <p>Loading…</p>}
       {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
       {items.data && shown.length === 0 && (
-        <p className="text-gray-600">
+        <p className="text-muted">
           {items.data.length === 0 ? 'Nothing here yet.' : 'Nothing matches these filters.'}
         </p>
       )}

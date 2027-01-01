@@ -5,6 +5,7 @@ import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { ProjectHeader } from './ProjectHeader.js';
 import { input, secondaryButton } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
 import { TYPE_NAMES } from './labels.js';
@@ -38,12 +39,7 @@ export function SprintsPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-600">
-        <Link to={`/projects/${key}`} className="rounded hover:underline">
-          {project.data.name}
-        </Link>
-      </p>
-      <h1 className="text-2xl font-semibold">Backlog and sprints</h1>
+      <ProjectHeader project={project.data} page="Backlog and sprints" />
 
       {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
 
@@ -58,7 +54,7 @@ export function SprintsPage() {
 
       <section aria-label="Backlog" className="mt-8">
         <h2 className="text-lg font-medium">Backlog</h2>
-        {backlog.length === 0 && <p className="text-gray-600">The backlog is empty.</p>}
+        {backlog.length === 0 && <p className="text-muted">The backlog is empty.</p>}
         <Rows {...shared} items={backlog} />
       </section>
 
@@ -80,10 +76,10 @@ function SprintSection({ sprint, ...rest }: Shared & { sprint: Sprint }) {
   const running = sprint.state === 'ACTIVE';
 
   return (
-    <section aria-label={sprint.name} className="mt-8 rounded-md border border-gray-300 p-3">
+    <section aria-label={sprint.name} className="mt-8 rounded-md border border-line p-3">
       <div className="flex flex-wrap items-baseline gap-3">
         <h2 className="text-lg font-medium">{sprint.name}</h2>
-        <p className="mr-auto text-sm text-gray-600">
+        <p className="mr-auto text-sm text-muted">
           {running ? `Running, ${sprint.startDate} to ${sprint.endDate}` : 'Not started'} · {points}{' '}
           points
         </p>
@@ -98,7 +94,7 @@ function SprintSection({ sprint, ...rest }: Shared & { sprint: Sprint }) {
       </div>
       {sprint.goal && <p className="text-sm">{sprint.goal}</p>}
       <Rows {...rest} />
-      {rest.items.length === 0 && <p className="text-sm text-gray-600">No items yet.</p>}
+      {rest.items.length === 0 && <p className="text-sm text-muted">No items yet.</p>}
       {rest.project.canEdit && (
         <SprintControls projectKey={rest.project.key} sprint={sprint} sprints={rest.sprints} />
       )}
@@ -115,14 +111,14 @@ function Rows({ project, sprints, order, items }: Shared) {
   return (
     <>
       <ErrorMessage error={update.error ?? move.error} />
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {part.map((item, index) => (
           <li key={item.key} className="flex flex-wrap items-center gap-2 py-2">
             <div className="min-w-48 flex-1">
               <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
                 {item.title}
               </Link>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted">
                 {item.key} · {TYPE_NAMES[item.type]} ·{' '}
                 {item.points === null ? 'not estimated' : `${item.points} points`}
               </p>

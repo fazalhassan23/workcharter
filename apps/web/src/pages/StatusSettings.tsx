@@ -17,8 +17,8 @@ export function StatusSettings({ project }: { project: Project }) {
   return (
     <section className="mt-10">
       <h2 className="text-lg font-medium">Statuses</h2>
-      <p className="text-sm text-gray-600">Listed in board order. New items get the first one.</p>
-      <ul className="divide-y divide-gray-200">
+      <p className="text-sm text-muted">Listed in board order. New items get the first one.</p>
+      <ul className="divide-y divide-line">
         {project.statuses.map((status, position) => (
           <StatusRow key={status.id} project={project} status={status} position={position} />
         ))}

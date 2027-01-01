@@ -51,3 +51,10 @@ tokens. It is optional and only affects Claude Code.
 
 The default RTK build includes a component under BUSL-1.1. It is a development tool and
 is not part of WorkCharter. Install the `rtk-oss` edition if you want Apache-2.0 only.
+
+## Colours
+
+Components use named colours (`bg-surface`, `text-muted`, `border-line`) from
+`apps/web/src/index.css`, never a Tailwind palette colour, so that light and dark both keep
+working. `apps/web/public/theme.js` picks the theme before the page is drawn; it is a
+separate file because the content security policy forbids inline scripts.

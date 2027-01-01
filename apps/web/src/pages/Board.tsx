@@ -59,12 +59,12 @@ export function Board({ project, items, order, manual }: Props) {
             <section
               key={status.id}
               aria-label={status.name}
-              className="w-64 shrink-0 rounded-md bg-gray-100 p-2"
+              className="w-64 shrink-0 rounded-md bg-sunken p-2"
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => drop(event, status.id)}
             >
               <h3 className="px-1 font-medium">
-                {status.name} <span className="text-gray-600">{cards.length}</span>
+                {status.name} <span className="text-muted">{cards.length}</span>
               </h3>
               <Cards cards={cards}>
                 {(item, index) => (
@@ -75,12 +75,12 @@ export function Board({ project, items, order, manual }: Props) {
                     onDragStart={() => setDragged(item)}
                     onDragEnd={() => setDragged(null)}
                     onDrop={(event) => drop(event, status.id, item)}
-                    className="rounded-md border border-gray-300 bg-white p-2"
+                    className="rounded-md border border-line bg-surface p-2"
                   >
                     <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
                       {item.title}
                     </Link>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted">
                       {[
                         item.key,
                         TYPE_NAMES[item.type],

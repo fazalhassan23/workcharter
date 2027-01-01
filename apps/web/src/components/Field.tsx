@@ -20,12 +20,12 @@ export function Field({ label, error, hint, ...props }: Props) {
         {...props}
       />
       {hint && (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-gray-600">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
+        <p id={`${id}-error`} className="mt-1 text-sm text-danger">
           {error}
         </p>
       )}

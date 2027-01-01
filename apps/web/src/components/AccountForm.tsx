@@ -30,7 +30,7 @@ export function AccountForm(props: Props) {
   return (
     <Wrapper className="mx-auto max-w-md px-4 py-12">
       <h1 className="text-2xl font-semibold">{props.title}</h1>
-      {props.intro && <p className="mt-2 text-gray-600">{props.intro}</p>}
+      {props.intro && <p className="mt-2 text-muted">{props.intro}</p>}
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         <ErrorMessage error={props.error} />
         {props.children}

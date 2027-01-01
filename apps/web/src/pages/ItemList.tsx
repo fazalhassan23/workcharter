@@ -11,7 +11,7 @@ export function ItemList({ items, project }: { items: ItemSummary[]; project: Pr
 
   return (
     <>
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {part.map((item) => (
           <ItemRow key={item.key} item={item} project={project} />
         ))}
@@ -32,7 +32,7 @@ function ItemRow({ item, project }: { item: ItemSummary; project: Project }) {
           <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
             {item.title}
           </Link>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted">
             {[
               item.key,
               TYPE_NAMES[item.type],

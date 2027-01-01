@@ -6,7 +6,7 @@ import {
   visibilitySchema,
 } from '@workcharter/shared';
 import type { FormEvent } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useValidatedForm } from '../api/form.js';
 import {
   useCandidates,
@@ -17,6 +17,7 @@ import {
   useUpdateProject,
 } from '../api/projects.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { ProjectHeader } from './ProjectHeader.js';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, input, secondaryButton } from '../components/styles.js';
@@ -36,12 +37,7 @@ export function ProjectSettingsPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-600">
-        <Link to={`/projects/${key}`} className="rounded hover:underline">
-          {project.data.name}
-        </Link>
-      </p>
-      <h1 className="text-2xl font-semibold">Project settings</h1>
+      <ProjectHeader project={project.data} page="Project settings" />
       <Details project={project.data} />
       <StatusSettings project={project.data} />
       <WorkflowSettings project={project.data} />
@@ -76,7 +72,7 @@ function Details({ project }: { project: Project }) {
       <button type="submit" className={button} disabled={update.isPending}>
         Save
       </button>
-      <output className="block text-sm text-green-800">{update.isSuccess && 'Saved.'}</output>
+      <output className="block text-sm text-success">{update.isSuccess && 'Saved.'}</output>
     </form>
   );
 }
@@ -127,7 +123,7 @@ function Members({ projectKey }: { projectKey: string }) {
       <ErrorMessage
         error={members.error ?? candidates.error ?? setMember.error ?? removeMember.error}
       />
-      <ul className="divide-y divide-gray-200">{members.data?.map(row)}</ul>
+      <ul className="divide-y divide-line">{members.data?.map(row)}</ul>
       {others && others.length > 0 && (
         <form className="mt-4 flex max-w-md items-end gap-2" onSubmit={add}>
           <div className="flex-1">

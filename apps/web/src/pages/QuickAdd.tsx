@@ -49,7 +49,7 @@ export function QuickAdd({ projectKey, label, parentKey, types = itemTypeSchema.
           Add
         </button>
       </div>
-      {errors.title && <p className="text-sm text-red-700">{errors.title}</p>}
+      {errors.title && <p className="text-sm text-danger">{errors.title}</p>}
     </form>
   );
 }

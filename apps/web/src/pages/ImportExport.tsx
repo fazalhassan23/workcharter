@@ -84,7 +84,7 @@ export function ImportExport({ projectKey }: { projectKey: string }) {
             {result.failures.length > 0 &&
               ` ${result.failures.length} ${done ? 'were left out' : 'will be left out'}:`}
           </output>
-          <ul className="max-h-48 overflow-y-auto text-sm text-red-800">
+          <ul className="max-h-48 overflow-y-auto text-sm text-danger">
             {result.failures.map((failure) => (
               <li key={failure.row}>
                 Row {failure.row}: {failure.message}
