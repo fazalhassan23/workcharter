@@ -16,6 +16,7 @@ import { SetupModule } from './setup/setup.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
 import { SprintsModule } from './sprints/sprints.module.js';
 import { SystemModule } from './system/system.module.js';
+import { TransferModule } from './transfer/transfer.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ViewsModule } from './views/views.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
@@ -38,6 +39,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     AttachmentsModule,
     NotificationsModule,
     SearchModule,
+    TransferModule,
     LiveModule,
     SystemModule,
     ServeStaticModule.forRootAsync({
