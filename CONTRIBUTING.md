@@ -10,4 +10,10 @@ body when it is not obvious.
 
 The coding conventions are in [CLAUDE.md](CLAUDE.md). They apply to people too.
 
+## Releasing
+
+Update `CHANGELOG.md` and the versions, merge, then push a tag such as `v0.1.0-beta.1`.
+The release workflow builds the image for x86-64 and ARM64 and publishes it to
+`ghcr.io`.
+
 By contributing you agree that your work is licensed under AGPL-3.0.

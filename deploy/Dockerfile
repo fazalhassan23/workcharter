@@ -12,6 +12,8 @@ RUN pnpm --filter @workcharter/api deploy --prod --legacy /app
 FROM node:24-alpine
 ENV NODE_ENV=production
 ENV WEB_ROOT=/app/web
+ARG VERSION=dev
+ENV APP_VERSION=$VERSION
 WORKDIR /app
 COPY --from=build /app /app
 COPY --from=build /repo/apps/web/dist /app/web
