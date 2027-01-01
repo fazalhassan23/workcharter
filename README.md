@@ -78,6 +78,11 @@ deploy/upgrade.sh                       # backs up, then moves to the newest ver
 
 See [docs/operating.md](docs/operating.md) for what each does and for all settings.
 
+### Your data
+
+Admins can download everything as one JSON file under **People**. Whoever runs the server can
+also [export or erase one person's data](docs/operating.md#a-persons-data).
+
 ### HTTPS
 
 Live updates use a WebSocket, so a reverse proxy has to pass upgrade requests through.
