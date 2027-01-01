@@ -1,7 +1,7 @@
 import {
   issuedPasswordSchema,
   itemEventSchema,
-  itemPageSchema,
+  itemSummarySchema,
   itemSchema,
   projectSchema,
   spaceSchema,
@@ -70,7 +70,10 @@ describe('spaces, projects and items', () => {
 
   async function listKeys(projectKey: string) {
     const response = await member.get(`/api/v1/projects/${projectKey}/items`).expect(200);
-    return itemPageSchema.parse(response.body).items.map((item) => item.key);
+    return z
+      .array(itemSummarySchema)
+      .parse(response.body)
+      .map((item) => item.key);
   }
 
   beforeAll(async () => {

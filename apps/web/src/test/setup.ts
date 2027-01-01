@@ -6,3 +6,8 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+// there is no server to connect to
+vi.mock('socket.io-client', () => ({
+  io: () => ({ on: vi.fn<() => void>(), close: vi.fn<() => void>() }),
+}));

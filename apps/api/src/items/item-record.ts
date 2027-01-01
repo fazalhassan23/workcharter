@@ -38,7 +38,10 @@ export function toSummary(item: SummaryRecord): ItemSummary {
     statusId: item.statusId,
     priority: item.priority,
     assignees: item.assignees.map(({ user }) => user),
+    startDate: toDate(item.startDate),
     dueDate: toDate(item.dueDate),
+    labels: item.labels,
+    custom: readValues(item.custom),
     parent: parent && !parent.deletedAt ? toRef(project.key, parent) : null,
     children: {
       done: children.filter((child) => child.status.category === 'DONE').length,
@@ -52,10 +55,7 @@ export function toItem(item: ItemRecord, fieldPeople: Person[]): Item {
     ...toSummary(item),
     description: item.description,
     descriptionVersion: item.descriptionVersion,
-    startDate: toDate(item.startDate),
-    labels: item.labels,
     reporter: item.reporter,
-    custom: readValues(item.custom),
     fieldPeople,
     childItems: item.children.map(toSummary),
   };

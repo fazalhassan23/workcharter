@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client.js';
 import { useDeleteItem, useItem, useUpdateItem } from '../api/items.js';
+import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
@@ -18,6 +19,7 @@ export function ItemPage() {
   const projectKey = itemKey.split('-')[0] ?? '';
   const item = useItem(itemKey);
   const project = useProject(projectKey);
+  useLiveUpdates(projectKey);
   const error = item.error ?? project.error;
 
   if (error) return <ErrorMessage error={error} />;

@@ -4,9 +4,8 @@ import {
   type DeletedItem,
   type Item,
   type ItemEvent,
-  type ItemPage,
+  type ItemSummary,
   type ItemRef,
-  type ListItemsQuery,
   RESTORE_DAYS,
 } from '@workcharter/shared';
 import { invalidField } from '../common/errors.js';
@@ -17,8 +16,6 @@ import { readValues } from './custom-values.js';
 import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-record.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
 import { placementProblem } from './placement.js';
-
-export const PAGE_SIZE = 50;
 
 /** Items that stand on their own in a project, which is all but sub-items. */
 const notSubItem: Prisma.ItemWhereInput = {
@@ -32,19 +29,46 @@ export class ItemsService {
     private readonly access: ProjectAccess,
   ) {}
 
-  async list(user: User, projectKey: string, { cursor }: ListItemsQuery): Promise<ItemPage> {
+  /** The whole project in manual order. The web app filters and sorts what it gets. */
+  async list(user: User, projectKey: string): Promise<ItemSummary[]> {
     const { project } = await this.access.find(user, projectKey);
     const items = await this.database.client.item.findMany({
-      where: { projectId: project.id, deletedAt: null, number: { gt: cursor }, ...notSubItem },
+      where: { projectId: project.id, deletedAt: null, ...notSubItem },
       include: summaryInclude,
-      orderBy: { number: 'asc' },
-      take: PAGE_SIZE + 1,
+      orderBy: [{ position: 'asc' }, { number: 'asc' }],
     });
-    const page = items.slice(0, PAGE_SIZE);
-    return {
-      items: page.map(toSummary),
-      nextCursor: items.length > PAGE_SIZE ? (page.at(-1)?.number ?? null) : null,
-    };
+    return items.map(toSummary);
+  }
+
+  async reorder(user: User, itemKey: string, afterKey: string | null): Promise<void> {
+    const { projectKey, number } = parseItemKey(itemKey);
+    const { project } = await this.access.findForEditing(user, projectKey);
+
+    await this.database.client.$transaction(async (transaction) => {
+      await lockProject(transaction, project.id);
+      const item = await transaction.item.findFirst({
+        where: { projectId: project.id, number, deletedAt: null },
+      });
+      if (!item) throw new NotFoundException();
+      const after = afterKey ? await findInProject(transaction, project, afterKey) : null;
+      if (after?.id === item.id) return;
+
+      let position: number;
+      if (after) {
+        await transaction.item.updateMany({
+          where: { projectId: project.id, position: { gt: after.position } },
+          data: { position: { increment: 1 } },
+        });
+        position = after.position + 1;
+      } else {
+        const { _min } = await transaction.item.aggregate({
+          where: { projectId: project.id },
+          _min: { position: true },
+        });
+        position = (_min.position ?? 0) - 1;
+      }
+      await transaction.item.update({ where: { id: item.id }, data: { position } });
+    });
   }
 
   async epics(user: User, projectKey: string): Promise<ItemRef[]> {
@@ -75,10 +99,15 @@ export class ItemsService {
       if (problem) throw invalidField('parentKey', problem);
 
       const taken = nextItemNumber - 1;
+      const { _max } = await transaction.item.aggregate({
+        where: { projectId: project.id },
+        _max: { position: true },
+      });
       await transaction.item.create({
         data: {
           projectId: project.id,
           number: taken,
+          position: (_max.position ?? 0) + 1,
           type,
           title: input.title,
           parentId: parent?.id,

@@ -55,10 +55,12 @@ export const updateItemSchema = z
   });
 export type UpdateItemInput = z.input<typeof updateItemSchema>;
 
-export const listItemsSchema = z.object({
-  cursor: z.coerce.number().int().positive().optional(),
+export const moveItemSchema = z.object({
+  statusId: z.uuid().optional(),
+  /** The item it should come after. Null puts it first. */
+  afterKey: z.string().nullable(),
 });
-export type ListItemsQuery = z.infer<typeof listItemsSchema>;
+export type MoveItemInput = z.infer<typeof moveItemSchema>;
 
 export const itemRefSchema = z.object({
   key: z.string(),
@@ -71,7 +73,10 @@ export const itemSummarySchema = itemRefSchema.extend({
   statusId: z.string(),
   priority: prioritySchema,
   assignees: z.array(personSchema),
+  startDate: z.string().nullable(),
   dueDate: z.string().nullable(),
+  labels: z.array(z.string()),
+  custom: z.record(z.string(), fieldValueSchema),
   parent: itemRefSchema.nullable(),
   /** Progress of the items directly below this one. */
   children: z.object({ done: z.number(), total: z.number() }),
@@ -81,21 +86,12 @@ export type ItemSummary = z.infer<typeof itemSummarySchema>;
 export const itemSchema = itemSummarySchema.extend({
   description: z.string(),
   descriptionVersion: z.number(),
-  startDate: z.string().nullable(),
-  labels: z.array(z.string()),
   reporter: personSchema,
-  custom: z.record(z.string(), fieldValueSchema),
   /** Names of the people chosen in person fields. */
   fieldPeople: z.array(personSchema),
   childItems: z.array(itemSummarySchema),
 });
 export type Item = z.infer<typeof itemSchema>;
-
-export const itemPageSchema = z.object({
-  items: z.array(itemSummarySchema),
-  nextCursor: z.number().nullable(),
-});
-export type ItemPage = z.infer<typeof itemPageSchema>;
 
 export const deletedItemSchema = itemRefSchema.extend({ deletedAt: z.string() });
 export type DeletedItem = z.infer<typeof deletedItemSchema>;
