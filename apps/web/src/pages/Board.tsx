@@ -6,7 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { quiet, reveal } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
 import { AddInStatus } from './AddInStatus.js';
-import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
+import { PRIORITY_NAMES, typeName } from './labels.js';
 import { MoveButtons } from './MoveButtons.js';
 import { keyBefore } from './view.js';
 
@@ -98,7 +98,7 @@ export function Board({ project, items, order, manual }: Props) {
                     <p className="text-sm text-muted">
                       {[
                         item.key,
-                        TYPE_NAMES[item.type],
+                        typeName(item.type),
                         item.priority !== 'MEDIUM' && PRIORITY_NAMES[item.priority],
                         item.dueDate && `due ${item.dueDate}`,
                         item.assignees.map(({ name }) => name).join(', '),

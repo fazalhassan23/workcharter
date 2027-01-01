@@ -7,6 +7,7 @@ import { ConfigModule, ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FieldsModule } from './fields/fields.module.js';
+import { ItemTypesModule } from './item-types/item-types.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { LiveModule } from './live/live.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
@@ -31,6 +32,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     SpacesModule,
     ProjectsModule,
     ItemsModule,
+    ItemTypesModule,
     WorkflowsModule,
     FieldsModule,
     ViewsModule,

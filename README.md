@@ -33,7 +33,8 @@ no public sign-up.
 
 A **space** holds the projects of a department, team or product. A **project** has a short
 key, starts from a Simple, Kanban or Scrum template, and holds **items**: epics, stories,
-tasks and bugs. Epics group the others, and those can have one level of sub-items.
+tasks and bugs. Epics group the others, and those can have one level of sub-items. Admins
+can add more types under **Item types**.
 Deleted items can be restored for 30 days.
 
 A project shows as a list or a board, with filters, sorting and grouping that can be saved

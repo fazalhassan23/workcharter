@@ -1,5 +1,6 @@
 import type {
   FieldType,
+  BuiltInType,
   ItemType,
   Priority,
   ProjectRole,
@@ -8,12 +9,16 @@ import type {
   Visibility,
 } from '@workcharter/shared';
 
-export const TYPE_NAMES: Record<ItemType, string> = {
+const BUILT_IN_NAMES: Record<BuiltInType, string> = {
   EPIC: 'Epic',
   STORY: 'Story',
   TASK: 'Task',
   BUG: 'Bug',
 };
+
+/** An added type is stored under the name to show. */
+export const typeName = (type: ItemType): string =>
+  (BUILT_IN_NAMES as Partial<Record<string, string>>)[type] ?? type;
 
 export const PRIORITY_NAMES: Record<Priority, string> = {
   LOW: 'Low',

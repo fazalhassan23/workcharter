@@ -1,4 +1,4 @@
-import type { Item, ItemType, Project } from '@workcharter/shared';
+import type { Item, Project } from '@workcharter/shared';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client.js';
@@ -16,8 +16,6 @@ import { ItemHistory } from './ItemHistory.js';
 import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
 import { WatchButton } from './WatchButton.js';
-
-const BELOW: readonly ItemType[] = ['STORY', 'TASK', 'BUG'];
 
 export function ItemPage() {
   const { itemKey = '' } = useParams();
@@ -118,7 +116,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
               <QuickAdd
                 projectKey={project.key}
                 parentKey={item.key}
-                types={BELOW}
+                withoutEpics
                 label={item.type === 'EPIC' ? 'New item in this epic' : 'New sub-item'}
               />
             </div>

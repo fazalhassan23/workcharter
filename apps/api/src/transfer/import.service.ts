@@ -33,6 +33,7 @@ export class ImportService {
     const mapping = input.mapping ?? guess(header, targets);
     const context = {
       statuses: project.statuses,
+      types: await this.database.client.itemType.findMany(),
       people: await this.database.client.user.findMany({
         where: assignableIn(project),
         select: { id: true, name: true, email: true },

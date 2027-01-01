@@ -10,6 +10,7 @@ import { assignableIn } from '../projects/permissions.js';
 import { toDate } from './item-record.js';
 import { customChange } from './custom-values.js';
 import { recordSnapshots } from '../sprints/snapshots.js';
+import { checkType } from '../item-types/check-type.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
 import { checkMove } from './moves.js';
 import { placementProblem } from './placement.js';
@@ -178,6 +179,7 @@ async function placementChange(
   }
   const problem = placementProblem({ type, hasChildren }, parent);
   if (problem) throw invalidField(parentKey === undefined ? 'type' : 'parentKey', problem);
+  if (type !== item.type) await checkType(transaction, type);
 
   return [
     ...change('type', item.type, type, { type }),
