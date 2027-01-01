@@ -2,6 +2,7 @@ import type { User } from '@workcharter/shared';
 import { Link } from 'react-router';
 import { useProjects, useSpaces } from '../api/projects.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { MyWork } from './MyWork.js';
 import { NewProjectForm } from './NewProjectForm.js';
 import { NewSpaceForm } from './NewSpaceForm.js';
 
@@ -13,6 +14,7 @@ export function HomePage({ me }: { me: User }) {
   return (
     <>
       <h1 className="text-2xl font-semibold">Welcome, {me.name}</h1>
+      <MyWork />
       <ErrorMessage error={spaces.error ?? projects.error} />
       {(spaces.isPending || projects.isPending) && <p className="mt-4">Loading…</p>}
       {spaces.data?.length === 0 && (

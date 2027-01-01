@@ -28,6 +28,7 @@ export function renderApp({ setupRequired = false, me, data = {} }: Server, path
     '/users': [admin],
     '/spaces': [],
     '/projects': [],
+    '/my-work': [],
     ...data,
   };
   const answer = (url: string, method = 'GET') => {

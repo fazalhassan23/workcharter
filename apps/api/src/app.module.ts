@@ -10,6 +10,7 @@ import { FieldsModule } from './fields/fields.module.js';
 import { ItemTypesModule } from './item-types/item-types.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { LiveModule } from './live/live.module.js';
+import { MyWorkModule } from './my-work/my-work.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SearchModule } from './search/search.module.js';
@@ -39,6 +40,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     SprintsModule,
     CommentsModule,
     AttachmentsModule,
+    MyWorkModule,
     NotificationsModule,
     SearchModule,
     TransferModule,
