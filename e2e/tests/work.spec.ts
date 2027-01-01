@@ -26,7 +26,10 @@ test('adds, edits in the panel, comments and finds an item', async ({ page }) =>
   await expect(panel.getByText('Saved.')).toBeVisible();
   await panel.getByLabel('New comment').fill('First draft is ready');
   await panel.getByRole('button', { name: 'Add comment' }).click();
-  await expect(panel.getByText('First draft is ready')).toBeVisible();
+  await expect(
+    panel.getByRole('listitem').filter({ hasText: 'First draft is ready' }),
+  ).toBeVisible();
+  await expect(panel.getByLabel('New comment')).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/\/projects\/FLOW$/);
