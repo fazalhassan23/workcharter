@@ -9,6 +9,7 @@ import { type FormEvent, useId, useState } from 'react';
 import { useValidatedForm } from '../api/form.js';
 import { useEpics, type useUpdateItem } from '../api/items.js';
 import { useAssignees } from '../api/projects.js';
+import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
@@ -29,6 +30,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
   const [original] = useState(item);
   const assignees = useAssignees(project.key);
   const epics = useEpics(project.key);
+  const sprints = useSprints(project.key);
   const { errors, check } = useValidatedForm(updateItemSchema, updateItem.error);
   const descriptionId = useId();
 
@@ -88,6 +90,32 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
             defaultValue={original.dueDate ?? ''}
             error={errors.dueDate}
           />
+          <Field
+            label="Story points"
+            name="points"
+            type="number"
+            min="0"
+            defaultValue={original.points ?? ''}
+            error={errors.points}
+          />
+          {inEpic && sprints.data && (
+            <SelectField
+              label="Sprint"
+              name="sprintId"
+              defaultValue={original.sprintId ?? ''}
+              error={errors.sprintId}
+            >
+              <option value="">Backlog</option>
+              {sprints.data
+                // a closed sprint is listed only for the items it finished with
+                .filter((sprint) => sprint.state !== 'CLOSED' || sprint.id === original.sprintId)
+                .map((sprint) => (
+                  <option key={sprint.id} value={sprint.id}>
+                    {sprint.name}
+                  </option>
+                ))}
+            </SelectField>
+          )}
           {inEpic && epics.data && (
             <SelectField
               label="Epic"

@@ -8,6 +8,7 @@ import { type Access, ProjectAccess } from '../projects/access.service.js';
 import { assignableIn } from '../projects/permissions.js';
 import { toDate } from './item-record.js';
 import { customChange } from './custom-values.js';
+import { recordSnapshots } from '../sprints/snapshots.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
 import { checkMove } from './moves.js';
 import { placementProblem } from './placement.js';
@@ -63,6 +64,7 @@ export class ItemUpdateService {
         ...(await placementChange(transaction, project, item, changes)),
         ...(await assigneeChange(transaction, project, item, changes)),
       ];
+      found.push(...(await sprintChange(transaction, project, item, changes, found)));
       if (found.length === 0) return;
 
       const data: Prisma.ItemUncheckedUpdateInput = {};
@@ -77,6 +79,7 @@ export class ItemUpdateService {
           newValue,
         })),
       });
+      await recordSnapshots(transaction, project.id, [item.id]);
     });
   }
 }
@@ -90,7 +93,8 @@ function change(
   return oldValue === newValue ? [] : [{ field, oldValue, newValue, data }];
 }
 
-function plainChanges(item: Current, { title, priority, labels, ...dates }: Changes): Change[] {
+function plainChanges(item: Current, changes: Changes): Change[] {
+  const { title, priority, labels, points, ...dates } = changes;
   const startDate = dates.startDate === undefined ? toDate(item.startDate) : dates.startDate;
   const dueDate = dates.dueDate === undefined ? toDate(item.dueDate) : dates.dueDate;
   if (startDate && dueDate && dueDate < startDate) {
@@ -103,6 +107,9 @@ function plainChanges(item: Current, { title, priority, labels, ...dates }: Chan
     ...(labels === undefined
       ? []
       : change('labels', item.labels.join(', '), labels.join(', '), { labels })),
+    ...(points === undefined
+      ? []
+      : change('points', item.points?.toString() ?? null, points?.toString() ?? null, { points })),
     ...change('start date', toDate(item.startDate), startDate, { startDate: asDate(startDate) }),
     ...change('due date', toDate(item.dueDate), dueDate, { dueDate: asDate(dueDate) }),
   ];
@@ -193,4 +200,37 @@ async function assigneeChange(
   return change('assignees', list(current.keys()), list(assigneeIds), {
     assignees: { deleteMany: {}, create: assigneeIds.map((userId) => ({ userId })) },
   });
+}
+
+/** Epics and sub-items are never in a sprint, so becoming one takes an item out. */
+async function sprintChange(
+  transaction: Prisma.TransactionClient,
+  project: Project,
+  item: Current,
+  { sprintId }: Changes,
+  others: Change[],
+): Promise<Change[]> {
+  const data: Prisma.ItemUncheckedUpdateInput = {};
+  for (const each of others) Object.assign(data, each.data);
+  const parentId = data.parentId === undefined ? item.parentId : data.parentId;
+  const parent =
+    typeof parentId === 'string'
+      ? await transaction.item.findUnique({ where: { id: parentId }, select: { type: true } })
+      : null;
+  const fits = (data.type ?? item.type) !== 'EPIC' && (!parent || parent.type === 'EPIC');
+
+  if (sprintId && !fits) {
+    throw invalidField('sprintId', 'Epics and sub-items cannot be put in a sprint');
+  }
+  const target = fits ? (sprintId === undefined ? item.sprintId : sprintId) : null;
+  if (target === item.sprintId) return [];
+
+  const find = (id: string | null) =>
+    id ? transaction.sprint.findFirst({ where: { id, projectId: project.id } }) : null;
+  const to = await find(target);
+  if (target && (!to || to.state === 'CLOSED')) {
+    throw invalidField('sprintId', 'Choose a sprint that is still open');
+  }
+  const from = await find(item.sprintId);
+  return change('sprint', from?.name ?? null, to?.name ?? null, { sprintId: target });
 }

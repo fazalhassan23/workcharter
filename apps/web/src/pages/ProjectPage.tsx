@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { useItems } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
+import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Board } from './Board.js';
 import { DeletedItems } from './DeletedItems.js';
@@ -24,6 +25,12 @@ export function ProjectPage() {
       <p className="text-sm text-gray-600">{project.data.space.name}</p>
       <div className="flex flex-wrap items-center gap-4">
         <h1 className="mr-auto text-2xl font-semibold">{project.data.name}</h1>
+        <Link to={`/projects/${key}/sprints`} className="rounded hover:underline">
+          Backlog and sprints
+        </Link>
+        <Link to={`/projects/${key}/reports`} className="rounded hover:underline">
+          Reports
+        </Link>
         {project.data.canManage && (
           <Link to={`/projects/${key}/settings`} className="rounded hover:underline">
             Project settings
@@ -48,7 +55,8 @@ function Items({ project }: { project: Project }) {
   const items = useItems(project.key);
   const [view, setView] = useSearchParams();
 
-  const all = properties(project, items.data ?? []);
+  const sprints = useSprints(project.key);
+  const all = properties(project, items.data ?? [], sprints.data ?? []);
   const shown = applyView(items.data ?? [], all, view);
   const group = all.find((property) => property.id === view.get('group'));
   // replaced, so that typing in a filter does not fill up the back button

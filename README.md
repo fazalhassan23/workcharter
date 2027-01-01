@@ -4,7 +4,8 @@ Self-hosted project management that aims to combine the structure of Jira with t
 ease of ClickUp. Free and open source.
 
 **Status:** early development. You can install it, manage accounts, and organise work
-into spaces, projects and items, with list and board views. Sprints and reports are still to come.
+into spaces, projects and items, with list and board views, sprints and reports. Comments,
+attachments, search and import are still to come.
 
 ## Run it
 
@@ -37,6 +38,10 @@ Deleted items can be restored for 30 days.
 
 A project shows as a list or a board, with filters, sorting and grouping that can be saved
 as views. Changes by other people appear without reloading.
+
+Plan work under **Backlog and sprints**: order the backlog, fill a sprint, start it, and
+close it when the time is up. **Reports** shows the burndown of a sprint and the velocity
+of the last six.
 
 In project settings, a lead can rename, add and reorder statuses, restrict which moves are
 allowed, require details before a move, and add custom fields.

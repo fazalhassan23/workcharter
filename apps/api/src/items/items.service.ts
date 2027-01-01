@@ -14,6 +14,7 @@ import type { Prisma, User } from '../generated/prisma/client.js';
 import { ProjectAccess } from '../projects/access.service.js';
 import { readValues } from './custom-values.js';
 import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-record.js';
+import { recordSnapshots } from '../sprints/snapshots.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
 import { placementProblem } from './placement.js';
 
@@ -185,6 +186,7 @@ export class ItemsService {
       await transaction.itemEvent.createMany({
         data: ids.map((itemId) => ({ itemId, actorId: user.id, field: 'deleted' })),
       });
+      await recordSnapshots(transaction, project.id, ids);
     });
   }
 
@@ -228,6 +230,7 @@ export class ItemsService {
       await transaction.itemEvent.createMany({
         data: ids.map((itemId) => ({ itemId, actorId: user.id, field: 'restored' })),
       });
+      await recordSnapshots(transaction, project.id, ids);
     });
 
     return this.get(user, itemKey);

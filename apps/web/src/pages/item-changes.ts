@@ -30,6 +30,11 @@ export function changedFields(
     values.descriptionVersion = item.descriptionVersion;
   }
 
+  const points = text('points');
+  if (points !== undefined && points !== String(item.points ?? '')) {
+    values.points = points === '' ? null : Number(points);
+  }
+
   const custom = changedValues(item, fields, form);
   if (Object.keys(custom).length > 0) values.custom = custom;
 
@@ -42,6 +47,7 @@ export function changedFields(
     dueDate: item.dueDate ?? '',
     // only offered for items that can belong to an epic
     parentKey: item.parent?.key ?? '',
+    sprintId: item.sprintId ?? '',
   };
   const changed: Record<string, unknown> = { ...values };
   for (const [name, old] of Object.entries(plain)) {

@@ -10,6 +10,7 @@ import { invalidField, isPrismaError, takenField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, Status as StatusRecord, User } from '../generated/prisma/client.js';
 import { lockProject } from '../items/lookup.js';
+import { recordSnapshots } from '../sprints/snapshots.js';
 import { ProjectAccess } from '../projects/access.service.js';
 
 const MAX_STATUSES = 20;
@@ -104,7 +105,17 @@ export class WorkflowsService {
             await transaction.status.update({ where: { id: each.id }, data: { position: index } });
           }
         }
-        return toStatus(await transaction.status.update({ where: { id }, data: changes }));
+        const updated = await transaction.status.update({ where: { id }, data: changes });
+        const items = await transaction.item.findMany({
+          where: { statusId: id },
+          select: { id: true },
+        });
+        await recordSnapshots(
+          transaction,
+          project.id,
+          items.map((item) => item.id),
+        );
+        return toStatus(updated);
       });
     } catch (error) {
       if (isPrismaError(error, 'P2002')) throw takenStatusName();
@@ -126,8 +137,9 @@ export class WorkflowsService {
 
     await this.database.client.$transaction(async (transaction) => {
       await lockProject(transaction, project.id);
-      await moveItems(transaction, user, status, replacement);
+      const moved = await moveItems(transaction, user, status, replacement);
       await transaction.status.delete({ where: { id } });
+      await recordSnapshots(transaction, project.id, moved);
     });
   }
 }
@@ -138,12 +150,12 @@ async function moveItems(
   user: User,
   from: StatusRecord,
   to: StatusRecord | undefined,
-): Promise<void> {
+): Promise<string[]> {
   const items = await transaction.item.findMany({
     where: { statusId: from.id },
     select: { id: true },
   });
-  if (items.length === 0) return;
+  if (items.length === 0) return [];
   if (!to) throw invalidField('replacementId', `Choose where the items in ${from.name} should go`);
 
   await transaction.item.updateMany({ where: { statusId: from.id }, data: { statusId: to.id } });
@@ -156,6 +168,7 @@ async function moveItems(
       newValue: to.name,
     })),
   });
+  return items.map((item) => item.id);
 }
 
 function toStatus({ id, name, category }: StatusRecord): Status {

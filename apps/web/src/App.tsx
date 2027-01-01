@@ -6,8 +6,10 @@ import { HomePage } from './pages/HomePage.js';
 import { ItemPage } from './pages/ItemPage.js';
 import { ProjectPage } from './pages/ProjectPage.js';
 import { ProjectSettingsPage } from './pages/ProjectSettingsPage.js';
+import { ReportsPage } from './pages/ReportsPage.js';
 import { SetupPage } from './pages/SetupPage.js';
 import { SignInPage } from './pages/SignInPage.js';
+import { SprintsPage } from './pages/SprintsPage.js';
 import { UsersPage } from './pages/UsersPage.js';
 
 export function App() {
@@ -28,6 +30,8 @@ export function App() {
         <Route path="/" element={<HomePage me={me.data} />} />
         <Route path="/projects/:key" element={<ProjectPage />} />
         <Route path="/projects/:key/settings" element={<ProjectSettingsPage />} />
+        <Route path="/projects/:key/sprints" element={<SprintsPage />} />
+        <Route path="/projects/:key/reports" element={<ReportsPage />} />
         <Route path="/items/:itemKey" element={<ItemPage />} />
         {me.data.role === 'ADMIN' && <Route path="/people" element={<UsersPage me={me.data} />} />}
         <Route path="/password" element={<ChangePasswordPage onChanged={() => navigate('/')} />} />

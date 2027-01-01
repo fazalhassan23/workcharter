@@ -29,6 +29,8 @@ const item: Item = {
   descriptionVersion: 3,
   startDate: null,
   labels: [],
+  points: null,
+  sprintId: null,
   reporter: { id: '1', name: 'Ada' },
   custom: {},
   fieldPeople: [],
@@ -39,6 +41,7 @@ const data = {
   '/projects/WEB': project,
   '/projects/WEB/items': [item],
   '/projects/WEB/views': [],
+  '/projects/WEB/sprints': [],
   '/projects/WEB/deleted-items': [],
   '/projects/WEB/assignees': [],
   '/projects/WEB/epics': [],
@@ -99,6 +102,14 @@ describe('project and item pages', () => {
         { custom: { [cost.id]: 12.5 } },
       ]),
     );
+  });
+
+  it('lists unfinished work that is in no sprint as the backlog', async () => {
+    renderApp({ me: admin, data }, '/projects/WEB/sprints');
+    await heading('Backlog and sprints');
+
+    expect(screen.getByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Sprint of WEB-1' })).toHaveValue('');
   });
 
   it('saves only the fields that were changed', async () => {
