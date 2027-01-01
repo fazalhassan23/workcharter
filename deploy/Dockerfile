@@ -1,5 +1,6 @@
 FROM node:26-alpine AS base
-RUN corepack enable
+# Node stopped shipping corepack, which provides the pnpm version named in package.json
+RUN npm install --global corepack@latest && corepack enable
 WORKDIR /repo
 
 FROM base AS build
