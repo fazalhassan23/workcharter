@@ -149,3 +149,19 @@ test('offers a type an admin has added', async ({ page }) => {
     'Campaign',
   );
 });
+
+test('changes several ticked items at once', async ({ page }) => {
+  await createProject(page.request, { key: 'BULK', name: 'Bulk', visibility: 'ORGANISATION' });
+  for (const title of ['One', 'Two', 'Three']) {
+    await post(page.request, '/projects/BULK/items', { title });
+  }
+  await page.goto('/projects/BULK');
+
+  await page.getByRole('checkbox', { name: 'Select BULK-1' }).check();
+  await page.getByRole('checkbox', { name: 'Select BULK-2' }).check();
+  await page.getByRole('combobox', { name: 'Set priority' }).selectOption('URGENT');
+
+  await expect(page.getByLabel('Priority of BULK-1')).toHaveValue('URGENT');
+  await expect(page.getByLabel('Priority of BULK-2')).toHaveValue('URGENT');
+  await expect(page.getByLabel('Priority of BULK-3')).toHaveValue('MEDIUM');
+});
