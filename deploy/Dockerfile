@@ -15,6 +15,9 @@ ENV WEB_ROOT=/app/web
 WORKDIR /app
 COPY --from=build /app /app
 COPY --from=build /repo/apps/web/dist /app/web
+# created here so that a new volume mounted on it belongs to the same user
+RUN mkdir /app/data && chown node:node /app/data
+ENV DATA_DIR=/app/data
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \

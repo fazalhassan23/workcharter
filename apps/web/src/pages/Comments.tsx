@@ -1,0 +1,116 @@
+import { type Comment, commentInputSchema } from '@workcharter/shared';
+import { type FormEvent, useState } from 'react';
+import { useAddComment, useComments, useDeleteComment, useEditComment } from '../api/comments.js';
+import { useMe } from '../api/session.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { input, secondaryButton } from '../components/styles.js';
+
+export function Comments({ itemKey }: { itemKey: string }) {
+  const comments = useComments(itemKey);
+  const add = useAddComment(itemKey);
+
+  return (
+    <section className="mt-8">
+      <h2 className="text-lg font-medium">Comments</h2>
+      <ErrorMessage error={comments.error} />
+      <ol className="divide-y divide-gray-200">
+        {comments.data?.map((comment) => (
+          <CommentRow key={comment.id} itemKey={itemKey} comment={comment} />
+        ))}
+      </ol>
+      <CommentForm
+        label="New comment"
+        action="Add comment"
+        error={add.error}
+        pending={add.isPending}
+        onSave={(body, form) => add.mutate(body, { onSuccess: () => form.reset() })}
+      />
+    </section>
+  );
+}
+
+function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment }) {
+  const me = useMe();
+  const edit = useEditComment(itemKey);
+  const remove = useDeleteComment(itemKey);
+  const [editing, setEditing] = useState(false);
+  const own = me.data?.id === comment.author.id;
+
+  return (
+    <li className="py-3">
+      <p className="text-sm text-gray-600">
+        <span className="font-medium text-gray-900">{comment.author.name}</span>{' '}
+        <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time>
+        {comment.editedAt && ' (edited)'}
+      </p>
+      {editing ? (
+        <CommentForm
+          label="Edit comment"
+          action="Save comment"
+          initial={comment.body}
+          error={edit.error}
+          pending={edit.isPending}
+          onSave={(body) =>
+            edit.mutate({ id: comment.id, body }, { onSuccess: () => setEditing(false) })
+          }
+        />
+      ) : (
+        <p className="whitespace-pre-wrap">{comment.body}</p>
+      )}
+      {own && (
+        <div className="mt-1 flex gap-2">
+          <button type="button" className={secondaryButton} onClick={() => setEditing(!editing)}>
+            {editing ? 'Cancel' : 'Edit'}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => {
+              if (window.confirm('Delete this comment?')) remove.mutate(comment.id);
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+      <ErrorMessage error={remove.error} />
+    </li>
+  );
+}
+
+interface FormProps {
+  label: string;
+  action: string;
+  initial?: string;
+  error: Error | null;
+  pending: boolean;
+  onSave: (body: string, form: HTMLFormElement) => void;
+}
+
+function CommentForm({ label, action, initial, error, pending, onSave }: FormProps) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const parsed = commentInputSchema.safeParse(Object.fromEntries(new FormData(form)));
+    // an empty box has nothing to say about itself, so the browser's own message does
+    if (parsed.success) onSave(parsed.data.body, form);
+  }
+
+  return (
+    <form className="mt-3 space-y-2" onSubmit={submit}>
+      <textarea
+        className={input}
+        name="body"
+        rows={3}
+        aria-label={label}
+        defaultValue={initial}
+        maxLength={10_000}
+        required
+      />
+      <ErrorMessage error={error} />
+      <button type="submit" className={secondaryButton} disabled={pending}>
+        {action}
+      </button>
+    </form>
+  );
+}

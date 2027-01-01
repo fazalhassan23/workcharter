@@ -6,6 +6,8 @@ import { useDeleteItem, useItem, useUpdateItem } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { Attachments } from './Attachments.js';
+import { Comments } from './Comments.js';
 import { secondaryButton } from '../components/styles.js';
 import { ItemForm } from './ItemForm.js';
 import { ItemHistory } from './ItemHistory.js';
@@ -113,6 +115,8 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         </section>
       )}
 
+      <Attachments itemKey={item.key} canEdit={project.canEdit} />
+      <Comments itemKey={item.key} />
       <ItemHistory itemKey={item.key} />
 
       {project.canEdit && (
