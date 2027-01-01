@@ -13,6 +13,7 @@ import { invalidField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { ProjectAccess } from '../projects/access.service.js';
+import { readValues } from './custom-values.js';
 import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-record.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
 import { placementProblem } from './placement.js';
@@ -100,7 +101,16 @@ export class ItemsService {
       include: itemInclude,
     });
     if (!item) throw new NotFoundException();
-    return toItem(item);
+
+    const values = readValues(item.custom);
+    const chosen = project.fields.flatMap((field) =>
+      field.type === 'PERSON' ? [String(values[field.id] ?? '')] : [],
+    );
+    const people = await this.database.client.user.findMany({
+      where: { id: { in: chosen.filter(Boolean) } },
+      select: { id: true, name: true },
+    });
+    return toItem(item, people);
   }
 
   async history(user: User, itemKey: string): Promise<ItemEvent[]> {

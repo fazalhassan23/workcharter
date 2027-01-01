@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { fieldValueSchema } from './fields.js';
 import { personSchema } from './projects.js';
 
 export const itemTypeSchema = z.enum(['EPIC', 'STORY', 'TASK', 'BUG']);
@@ -41,6 +42,8 @@ export const updateItemSchema = z
     dueDate: date,
     labels,
     assigneeIds,
+    /** Only the fields being changed, by field id. Null clears one. */
+    custom: z.record(z.uuid(), fieldValueSchema.nullable()),
     description,
     /** The version the description was edited from, so nobody's text is lost. */
     descriptionVersion: z.number().int(),
@@ -81,6 +84,9 @@ export const itemSchema = itemSummarySchema.extend({
   startDate: z.string().nullable(),
   labels: z.array(z.string()),
   reporter: personSchema,
+  custom: z.record(z.string(), fieldValueSchema),
+  /** Names of the people chosen in person fields. */
+  fieldPeople: z.array(personSchema),
   childItems: z.array(itemSummarySchema),
 });
 export type Item = z.infer<typeof itemSchema>;

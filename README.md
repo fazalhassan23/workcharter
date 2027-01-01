@@ -35,6 +35,9 @@ key, starts from a Simple, Kanban or Scrum template, and holds **items**: epics,
 tasks and bugs. Epics group the others, and those can have one level of sub-items.
 Deleted items can be restored for 30 days.
 
+In project settings, a lead can rename, add and reorder statuses, restrict which moves are
+allowed, require details before a move, and add custom fields.
+
 | Account | Can                                                                     |
 | ------- | ----------------------------------------------------------------------- |
 | Admin   | See and change everything                                               |

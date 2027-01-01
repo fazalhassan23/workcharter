@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { roleSchema } from './accounts.js';
+import { fieldSchema } from './fields.js';
 
 export const templateSchema = z.enum(['SIMPLE', 'KANBAN', 'SCRUM']);
 export type Template = z.infer<typeof templateSchema>;
@@ -56,6 +57,7 @@ export const projectSchema = z.object({
   template: templateSchema,
   space: spaceSchema,
   statuses: z.array(statusSchema),
+  fields: z.array(fieldSchema),
   /** Whether the person asking may create and change items. */
   canEdit: z.boolean(),
   /** Whether they may change the project and its members. */

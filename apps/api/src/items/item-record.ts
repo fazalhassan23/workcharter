@@ -1,5 +1,6 @@
-import type { Item, ItemRef, ItemSummary } from '@workcharter/shared';
+import type { Item, ItemRef, ItemSummary, Person } from '@workcharter/shared';
 import type { Prisma } from '../generated/prisma/client.js';
+import { readValues } from './custom-values.js';
 
 const person = { select: { id: true, name: true } } as const;
 
@@ -46,7 +47,7 @@ export function toSummary(item: SummaryRecord): ItemSummary {
   };
 }
 
-export function toItem(item: ItemRecord): Item {
+export function toItem(item: ItemRecord, fieldPeople: Person[]): Item {
   return {
     ...toSummary(item),
     description: item.description,
@@ -54,6 +55,8 @@ export function toItem(item: ItemRecord): Item {
     startDate: toDate(item.startDate),
     labels: item.labels,
     reporter: item.reporter,
+    custom: readValues(item.custom),
+    fieldPeople,
     childItems: item.children.map(toSummary),
   };
 }

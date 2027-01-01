@@ -7,22 +7,24 @@ import type { Prisma, User } from '../generated/prisma/client.js';
 import { type Access, ProjectAccess } from '../projects/access.service.js';
 import { assignableIn } from '../projects/permissions.js';
 import { toDate } from './item-record.js';
+import { customChange } from './custom-values.js';
 import { findInProject, lockProject, parseItemKey } from './lookup.js';
+import { checkMove } from './moves.js';
 import { placementProblem } from './placement.js';
 
-type Changes = z.output<typeof updateItemSchema>;
+export type Changes = z.output<typeof updateItemSchema>;
 type Project = Access['project'];
 
-const currentInclude = {
+export const currentInclude = {
   parent: true,
   status: true,
   assignees: { include: { user: true } },
   children: { select: { id: true } },
 } satisfies Prisma.ItemInclude;
 
-type Current = Prisma.ItemGetPayload<{ include: typeof currentInclude }>;
+export type Current = Prisma.ItemGetPayload<{ include: typeof currentInclude }>;
 
-interface Change {
+export interface Change {
   field: string;
   oldValue: string | null;
   newValue: string | null;
@@ -50,7 +52,11 @@ export class ItemUpdateService {
       });
       if (!item) throw new NotFoundException();
 
+      const custom = await customChange(transaction, project, item, changes);
+      await checkMove(transaction, project, item, changes, custom.values);
+
       const found = [
+        ...custom.changes,
         ...plainChanges(item, changes),
         ...descriptionChange(item, changes),
         ...statusChange(project, item, changes),

@@ -28,6 +28,10 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
 - Every change to an item is kept in `item_events`, which later reports are built from.
 - An update carries only the fields that changed, so people editing different fields do
   not undo each other. A stale edit of a description is refused with 409.
+- Custom field values live in `items.custom`, keyed by field id, and are checked against
+  the field's type on every write.
+- Any status move is allowed unless a project restricts moves. A listed move can require
+  values first, and these are judged on the item as the same save leaves it.
 - The API reads JSON bodies only, so another site cannot submit a form to it.
 - Rate limits are kept in memory, which is enough for a single application container.
 - Background jobs will use pg-boss and live updates Socket.IO, so no Redis or message

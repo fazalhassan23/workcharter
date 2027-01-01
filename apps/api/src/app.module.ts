@@ -4,12 +4,14 @@ import { AuthModule } from './auth/auth.module.js';
 import { ConfigModule, ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { FieldsModule } from './fields/fields.module.js';
 import { ItemsModule } from './items/items.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SetupModule } from './setup/setup.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
 import { SystemModule } from './system/system.module.js';
 import { UsersModule } from './users/users.module.js';
+import { WorkflowsModule } from './workflows/workflows.module.js';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { UsersModule } from './users/users.module.js';
     SpacesModule,
     ProjectsModule,
     ItemsModule,
+    WorkflowsModule,
+    FieldsModule,
     SystemModule,
     ServeStaticModule.forRootAsync({
       inject: [ENV],
