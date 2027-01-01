@@ -4,6 +4,7 @@
 
 - Fixed: server errors from a null character or a year 0000 date, and a page that stayed
   open after its session had run out.
+- Tick several items in a list to set their status, priority or assignee together.
 - Admins can add item types of their own, which work like tasks.
 - Descriptions and comments show Markdown formatting.
 - Ctrl+K runs commands as well as finding items.

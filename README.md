@@ -43,7 +43,8 @@ as views. Changes by other people appear without reloading.
 - The sidebar lists every space and project.
 - Descriptions and comments take Markdown for bold, lists, links and code.
 - Choosing an item opens it in a panel over the page; its address can be shared.
-- In the list, rename, assign, date, prioritise and move an item from its row.
+- In the list, rename, assign, date, prioritise and move an item from its row, or tick
+  several to change them together.
 - Drag rows to reorder them and cards between columns, or use the controls that appear on
   each for the same with a keyboard.
 - **+ Add item** at the foot of a column or status group adds a task right there.
