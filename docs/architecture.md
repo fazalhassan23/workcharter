@@ -40,8 +40,12 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
 - No telemetry.
 - A live update says only that a project changed. Browsers then ask again, so the usual
   permission checks decide what each person sees.
-- A project's items are sent in one answer and filtered and sorted in the browser. A view
-  is the query string of the project page, which is also what a saved view stores.
+- A project's items are sent a page at a time, and the browser fetches all the pages before
+  filtering and sorting them. A view is the query string of the project page, which is also
+  what a saved view stores.
+- An item opened in the panel has the item's own address. The page it was opened from is
+  kept in the browser's history entry, so the address alone shows the full item page.
+- Lists show an edit or a move before the server answers, and fetch again if it refuses.
 - Manual order is a number on each item. A move shifts the items after it.
 - While a sprint runs, `sprint_snapshots` records what each item counts for whenever that
   changes. The burndown is read from these, with days ending at midnight UTC.
