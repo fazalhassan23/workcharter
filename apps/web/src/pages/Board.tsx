@@ -1,7 +1,7 @@
 import type { ItemSummary, Project } from '@workcharter/shared';
 import { type DragEvent, type ReactNode, useState } from 'react';
-import { Link } from 'react-router';
 import { useMoveItem } from '../api/items.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
@@ -77,9 +77,9 @@ export function Board({ project, items, order, manual }: Props) {
                     onDrop={(event) => drop(event, status.id, item)}
                     className="rounded-md border border-line bg-surface p-2"
                   >
-                    <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
+                    <ItemLink itemKey={item.key} className="rounded font-medium hover:underline">
                       {item.title}
-                    </Link>
+                    </ItemLink>
                     <p className="text-sm text-muted">
                       {[
                         item.key,

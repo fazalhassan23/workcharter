@@ -151,4 +151,16 @@ describe('project and item pages', () => {
       ]),
     );
   });
+
+  it('opens an item beside the list and closes back to it', async () => {
+    renderApp({ me: admin, data }, '/projects/WEB');
+    await heading('Website');
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Write the copy' }));
+    await heading('WEB-1 Write the copy');
+    expect(screen.getByRole('heading', { level: 1, name: 'Website' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Item' })).toBeNull());
+  });
 });

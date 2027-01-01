@@ -5,6 +5,7 @@ import { ApiError } from '../api/client.js';
 import { useDeleteItem, useItem, useUpdateItem } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Attachments } from './Attachments.js';
 import { Comments } from './Comments.js';
@@ -60,9 +61,9 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         {item.parent && (
           <>
             {' / '}
-            <Link to={`/items/${item.parent.key}`} className="rounded hover:underline">
+            <ItemLink itemKey={item.parent.key} className="rounded hover:underline">
               {item.parent.title}
-            </Link>
+            </ItemLink>
           </>
         )}
       </p>

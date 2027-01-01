@@ -1,6 +1,6 @@
 import { NOTIFICATION_PHRASES } from '@workcharter/shared';
-import { Link } from 'react-router';
 import { useMarkRead, useNotifications } from '../api/notifications.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
 
@@ -28,8 +28,8 @@ export function NotificationsPage() {
       <ul className="mt-3 divide-y divide-line">
         {notifications.data.map((each) => (
           <li key={each.id} className="py-2">
-            <Link
-              to={`/items/${each.itemKey}`}
+            <ItemLink
+              itemKey={each.itemKey}
               className={`rounded hover:underline ${each.read ? '' : 'font-semibold'}`}
               onClick={() => {
                 if (!each.read) markRead.mutate(each.id);
@@ -37,7 +37,7 @@ export function NotificationsPage() {
             >
               {each.actor} {NOTIFICATION_PHRASES[each.kind]} {each.itemKey} {each.itemTitle}
               {!each.read && <span className="sr-only"> (unread)</span>}
-            </Link>
+            </ItemLink>
             <p className="text-sm text-muted">
               <time dateTime={each.createdAt}>{new Date(each.createdAt).toLocaleString()}</time>
             </p>

@@ -4,6 +4,7 @@ import { useItems, useMoveItem, useUpdateItem } from '../api/items.js';
 import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { useSprints } from '../api/sprints.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { input, secondaryButton } from '../components/styles.js';
@@ -115,9 +116,9 @@ function Rows({ project, sprints, order, items }: Shared) {
         {part.map((item, index) => (
           <li key={item.key} className="flex flex-wrap items-center gap-2 py-2">
             <div className="min-w-48 flex-1">
-              <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
+              <ItemLink itemKey={item.key} className="rounded font-medium hover:underline">
                 {item.title}
-              </Link>
+              </ItemLink>
               <p className="text-sm text-muted">
                 {item.key} · {TYPE_NAMES[item.type]} ·{' '}
                 {item.points === null ? 'not estimated' : `${item.points} points`}

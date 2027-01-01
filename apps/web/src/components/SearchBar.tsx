@@ -1,6 +1,8 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { useSearch } from '../api/search.js';
+import { ItemLink } from './ItemLink.js';
+import { usePanelState } from './panel.js';
 import { ErrorMessage } from './ErrorMessage.js';
 import { input, secondaryButton } from './styles.js';
 
@@ -10,6 +12,7 @@ export function SearchBar() {
   const [query, setQuery] = useState('');
   const results = useSearch(query.trim());
   const navigate = useNavigate();
+  const panel = usePanelState();
   const found = query.trim().length >= 2 ? (results.data ?? []) : [];
 
   function close() {
@@ -34,7 +37,7 @@ export function SearchBar() {
     const [first] = found;
     if (!first) return;
     close();
-    void navigate(`/items/${first.key}`);
+    void navigate(`/items/${first.key}`, { state: panel });
   }
 
   return (
@@ -50,7 +53,7 @@ export function SearchBar() {
       <dialog
         ref={dialog}
         aria-label="Search items"
-        className="mx-auto mt-24 w-full max-w-lg rounded-md p-4 shadow-xl backdrop:bg-black/30"
+        className="mx-auto mt-24 w-full max-w-lg rounded-lg border border-line bg-surface p-4 text-ink shadow-xl backdrop:bg-black/30"
         onClose={() => setQuery('')}
       >
         <form onSubmit={submit} className="flex gap-2">
@@ -71,8 +74,8 @@ export function SearchBar() {
         <ul className="mt-2 max-h-80 overflow-y-auto">
           {found.map((item) => (
             <li key={item.key}>
-              <Link
-                to={`/items/${item.key}`}
+              <ItemLink
+                itemKey={item.key}
                 className="block rounded px-2 py-1 hover:bg-hover"
                 onClick={close}
               >
@@ -80,7 +83,7 @@ export function SearchBar() {
                 <span className="block text-sm text-muted">
                   {item.key} · {item.projectName}
                 </span>
-              </Link>
+              </ItemLink>
             </li>
           ))}
         </ul>

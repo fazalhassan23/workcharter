@@ -1,6 +1,6 @@
 import type { ItemSummary, Project } from '@workcharter/shared';
-import { Link } from 'react-router';
 import { useUpdateItem } from '../api/items.js';
+import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
@@ -29,9 +29,9 @@ function ItemRow({ item, project }: { item: ItemSummary; project: Project }) {
     <li className="py-3">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-48 flex-1">
-          <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
+          <ItemLink itemKey={item.key} className="rounded font-medium hover:underline">
             {item.title}
-          </Link>
+          </ItemLink>
           <p className="text-sm text-muted">
             {[
               item.key,
