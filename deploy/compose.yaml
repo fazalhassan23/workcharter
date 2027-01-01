@@ -11,6 +11,9 @@ services:
       DATABASE_URL: postgresql://workcharter:${POSTGRES_PASSWORD}@db:5432/workcharter
       TRUST_PROXY: ${WORKCHARTER_TRUST_PROXY:-false}
       ATTACHMENT_LIMIT_MB: ${WORKCHARTER_ATTACHMENT_LIMIT_MB:-25}
+      SMTP_URL: ${WORKCHARTER_SMTP_URL:-}
+      MAIL_FROM: ${WORKCHARTER_MAIL_FROM:-workcharter@localhost}
+      PUBLIC_URL: ${WORKCHARTER_PUBLIC_URL:-}
     volumes:
       - files:/app/data
     ports:

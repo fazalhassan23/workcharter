@@ -5,6 +5,7 @@ import type { Attachment } from '@workcharter/shared';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { liveItem, parseItemKey } from '../items/lookup.js';
+import { announce } from '../notifications/announce.js';
 import { ProjectAccess } from '../projects/access.service.js';
 import { FileStore } from './file-store.js';
 
@@ -27,7 +28,7 @@ export class AttachmentsService {
   ) {}
 
   async list(user: User, itemKey: string): Promise<Attachment[]> {
-    const item = await this.item(user, itemKey);
+    const { item } = await this.item(user, itemKey);
     const attachments = await this.database.client.attachment.findMany({
       where: { itemId: item.id },
       include,
@@ -37,29 +38,35 @@ export class AttachmentsService {
   }
 
   async add(user: User, itemKey: string, name: string, source: Readable): Promise<Attachment> {
-    const item = await this.item(user, itemKey, { forEditing: true });
+    const { project, item } = await this.item(user, itemKey, { forEditing: true });
     const id = randomUUID();
     const size = await this.files.save(id, source);
-    const [attachment] = await this.database.client.$transaction([
-      this.database.client.attachment.create({
+    const attachment = await this.database.client.$transaction(async (transaction) => {
+      await transaction.itemEvent.create({
+        data: { itemId: item.id, actorId: user.id, field: 'attachment', newValue: name },
+      });
+      await announce(transaction, {
+        project,
+        itemId: item.id,
+        actorId: user.id,
+        watchers: 'CHANGED',
+      });
+      return transaction.attachment.create({
         data: { id, itemId: item.id, uploaderId: user.id, name, size },
         include,
-      }),
-      this.database.client.itemEvent.create({
-        data: { itemId: item.id, actorId: user.id, field: 'attachment', newValue: name },
-      }),
-    ]);
+      });
+    });
     return toAttachment(attachment);
   }
 
   async download(user: User, itemKey: string, id: string) {
-    const item = await this.item(user, itemKey);
+    const { item } = await this.item(user, itemKey);
     const { name, size } = await this.find(item.id, id);
     return { name, size, content: this.files.read(id) };
   }
 
   async remove(user: User, itemKey: string, id: string): Promise<void> {
-    const item = await this.item(user, itemKey, { forEditing: true });
+    const { item } = await this.item(user, itemKey, { forEditing: true });
     const { name } = await this.find(item.id, id);
     await this.database.client.$transaction([
       this.database.client.attachment.delete({ where: { id } }),
@@ -75,7 +82,7 @@ export class AttachmentsService {
     const { project } = forEditing
       ? await this.access.findForEditing(user, projectKey)
       : await this.access.find(user, projectKey);
-    return liveItem(this.database.client, project.id, number);
+    return { project, item: await liveItem(this.database.client, project.id, number) };
   }
 
   private async find(itemId: string, id: string) {

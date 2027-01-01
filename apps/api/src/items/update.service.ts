@@ -5,6 +5,7 @@ import { invalidField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { type Access, ProjectAccess } from '../projects/access.service.js';
+import { announce } from '../notifications/announce.js';
 import { assignableIn } from '../projects/permissions.js';
 import { toDate } from './item-record.js';
 import { customChange } from './custom-values.js';
@@ -80,6 +81,17 @@ export class ItemUpdateService {
         })),
       });
       await recordSnapshots(transaction, project.id, [item.id]);
+      const assigned = new Set(item.assignees.map(({ userId }) => userId));
+      const described = found.some(({ field }) => field === 'description');
+      await announce(transaction, {
+        project,
+        itemId: item.id,
+        actorId: user.id,
+        assigned: (changes.assigneeIds ?? []).filter((id) => !assigned.has(id)),
+        text: described ? changes.description : undefined,
+        textBefore: item.description,
+        watchers: 'CHANGED',
+      });
     });
   }
 }

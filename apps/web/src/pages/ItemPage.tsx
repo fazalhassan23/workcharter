@@ -13,6 +13,7 @@ import { ItemForm } from './ItemForm.js';
 import { ItemHistory } from './ItemHistory.js';
 import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
+import { WatchButton } from './WatchButton.js';
 
 const BELOW: readonly ItemType[] = ['STORY', 'TASK', 'BUG'];
 
@@ -68,7 +69,10 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
       <h1 className="text-2xl font-semibold">
         {item.key} {item.title}
       </h1>
-      <p className="mb-4 text-sm text-gray-600">Reported by {item.reporter.name}</p>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-gray-600">Reported by {item.reporter.name}</p>
+        <WatchButton itemKey={item.key} />
+      </div>
 
       {conflict && (
         <button

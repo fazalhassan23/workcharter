@@ -1,6 +1,7 @@
 import { type Comment, commentInputSchema } from '@workcharter/shared';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { useAddComment, useComments, useDeleteComment, useEditComment } from '../api/comments.js';
+import { useMentionable } from '../api/notifications.js';
 import { useMe } from '../api/session.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
@@ -19,6 +20,7 @@ export function Comments({ itemKey }: { itemKey: string }) {
         ))}
       </ol>
       <CommentForm
+        itemKey={itemKey}
         label="New comment"
         action="Add comment"
         error={add.error}
@@ -45,6 +47,7 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
       </p>
       {editing ? (
         <CommentForm
+          itemKey={itemKey}
           label="Edit comment"
           action="Save comment"
           initial={comment.body}
@@ -79,6 +82,7 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
 }
 
 interface FormProps {
+  itemKey: string;
   label: string;
   action: string;
   initial?: string;
@@ -87,7 +91,17 @@ interface FormProps {
   onSave: (body: string, form: HTMLFormElement) => void;
 }
 
-function CommentForm({ label, action, initial, error, pending, onSave }: FormProps) {
+function CommentForm({ itemKey, label, action, initial, error, pending, onSave }: FormProps) {
+  const people = useMentionable(itemKey);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  function mention(name: string) {
+    const area = box.current;
+    if (!area || !name) return;
+    area.setRangeText(`@${name} `, area.selectionStart, area.selectionEnd, 'end');
+    area.focus();
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -99,6 +113,7 @@ function CommentForm({ label, action, initial, error, pending, onSave }: FormPro
   return (
     <form className="mt-3 space-y-2" onSubmit={submit}>
       <textarea
+        ref={box}
         className={input}
         name="body"
         rows={3}
@@ -108,9 +123,24 @@ function CommentForm({ label, action, initial, error, pending, onSave }: FormPro
         required
       />
       <ErrorMessage error={error} />
-      <button type="submit" className={secondaryButton} disabled={pending}>
-        {action}
-      </button>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" className={secondaryButton} disabled={pending}>
+          {action}
+        </button>
+        <select
+          aria-label="Mention someone"
+          className={`${input} w-auto! text-sm`}
+          value=""
+          onChange={(event) => mention(event.target.value)}
+        >
+          <option value="">Mention someone…</option>
+          {people.data?.map((person) => (
+            <option key={person.id} value={person.name}>
+              {person.name}
+            </option>
+          ))}
+        </select>
+      </div>
     </form>
   );
 }

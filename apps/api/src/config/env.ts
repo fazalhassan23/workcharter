@@ -8,6 +8,11 @@ const envSchema = z.object({
   /** Folder for uploaded files. */
   DATA_DIR: z.string().default('data'),
   ATTACHMENT_LIMIT_MB: z.coerce.number().int().positive().default(25),
+  /** Mail server for notification emails, such as smtp://user:password@host:587. */
+  SMTP_URL: z.union([z.literal(''), z.url({ protocol: /^smtps?$/ })]).optional(),
+  MAIL_FROM: z.string().default('workcharter@localhost'),
+  /** Where people reach the site, for links in emails. */
+  PUBLIC_URL: z.string().optional(),
   /** Set to true behind a reverse proxy, to trust its X-Forwarded-* headers. */
   TRUST_PROXY: z.stringbool().default(false),
   APP_VERSION: z.string().default('dev'),

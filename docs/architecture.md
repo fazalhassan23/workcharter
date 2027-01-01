@@ -47,3 +47,5 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   changes. The burndown is read from these, with days ending at midnight UTC.
 - Attached files are kept in the data folder, outside the database, under ids the server
   chooses. They are always served as downloads, so an uploaded page cannot run on the site.
+- Notifications are rows in the database. When a mail server is set, a timer emails the
+  unsent ones, so there is no separate queue to run and nothing is lost on a restart.
