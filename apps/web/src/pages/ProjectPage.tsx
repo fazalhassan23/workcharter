@@ -5,12 +5,13 @@ import { useLiveUpdates } from '../api/live.js';
 import { useProject } from '../api/projects.js';
 import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { AddInStatus } from './AddInStatus.js';
 import { Board } from './Board.js';
 import { DeletedItems } from './DeletedItems.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
-import { applyView, groupBy, properties } from './view.js';
+import { applyView, groupBy, properties, type Property } from './view.js';
 import { ViewBar } from './ViewBar.js';
 
 export function ProjectPage() {
@@ -76,7 +77,12 @@ function Items({ project }: { project: Project }) {
           manual={!view.get('sort')}
         />
       ) : (
-        <List project={project} items={shown} groups={group && groupBy(shown, group)} />
+        <List
+          project={project}
+          items={shown}
+          order={view.get('sort') ? undefined : items.data}
+          group={group}
+        />
       )}
     </>
   );
@@ -85,15 +91,21 @@ function Items({ project }: { project: Project }) {
 interface ListProps {
   project: Project;
   items: ItemSummary[];
-  groups: ReturnType<typeof groupBy> | undefined;
+  /** Given while the view is in manual order. */
+  order: ItemSummary[] | undefined;
+  group: Property | undefined;
 }
 
-function List({ project, items, groups }: ListProps) {
-  if (!groups) return <ItemList project={project} items={items} />;
-  return groups.map((group) => (
-    <section key={group.value} className="mt-4">
-      <h3 className="font-medium">{group.label}</h3>
-      <ItemList project={project} items={group.items} />
-    </section>
-  ));
+function List({ project, items, order, group }: ListProps) {
+  if (!group) return <ItemList project={project} items={items} order={order} />;
+  return groupBy(items, group).map(({ value, label, items: grouped }) => {
+    const status = project.canEdit && project.statuses.find(({ id }) => id === value);
+    return (
+      <section key={value} className="mt-4">
+        <h3 className="font-medium">{label}</h3>
+        <ItemList project={project} items={grouped} />
+        {status && <AddInStatus projectKey={project.key} status={status} />}
+      </section>
+    );
+  });
 }

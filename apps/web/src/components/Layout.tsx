@@ -72,7 +72,7 @@ export function Layout({ me, organisationName, children }: Props) {
           </div>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-5xl min-w-0 px-4 py-6 md:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8">{children}</main>
     </div>
   );
 }

@@ -3,9 +3,11 @@ import { type DragEvent, type ReactNode, useState } from 'react';
 import { useMoveItem } from '../api/items.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
-import { input, secondaryButton } from '../components/styles.js';
+import { quiet, reveal } from '../components/styles.js';
 import { usePart } from '../components/usePart.js';
-import { TYPE_NAMES } from './labels.js';
+import { AddInStatus } from './AddInStatus.js';
+import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
+import { MoveButtons } from './MoveButtons.js';
 import { keyBefore } from './view.js';
 
 interface Props {
@@ -22,6 +24,7 @@ interface Props {
 export function Board({ project, items, order, manual }: Props) {
   const move = useMoveItem();
   const [dragged, setDragged] = useState<ItemSummary | null>(null);
+  const [over, setOver] = useState<string | null>(null);
 
   function place(item: ItemSummary, statusId: string, afterKey: string | null) {
     move.mutate({
@@ -37,6 +40,7 @@ export function Board({ project, items, order, manual }: Props) {
   function drop(event: DragEvent, statusId: string, target?: ItemSummary) {
     event.preventDefault();
     event.stopPropagation();
+    setOver(null);
     if (!dragged || dragged.key === target?.key) return;
 
     const column = items.filter((item) => item.statusId === statusId && item.key !== dragged.key);
@@ -46,6 +50,11 @@ export function Board({ project, items, order, manual }: Props) {
     place(dragged, statusId, afterKey);
     setDragged(null);
   }
+
+  const up = (item: ItemSummary, statusId: string, above?: ItemSummary) =>
+    above && (() => place(item, statusId, keyBefore(order, item.key, above.key)));
+  const down = (item: ItemSummary, statusId: string, below?: ItemSummary) =>
+    below && (() => place(item, statusId, below.key));
 
   return (
     <>
@@ -59,8 +68,11 @@ export function Board({ project, items, order, manual }: Props) {
             <section
               key={status.id}
               aria-label={status.name}
-              className="w-64 shrink-0 rounded-md bg-sunken p-2"
-              onDragOver={(event) => event.preventDefault()}
+              className={`max-w-80 min-w-56 flex-1 rounded-lg bg-sunken p-2 ${over === status.id ? 'outline-2 outline-accent' : ''}`}
+              onDragOver={(event) => {
+                event.preventDefault();
+                if (dragged) setOver(status.id);
+              }}
               onDrop={(event) => drop(event, status.id)}
             >
               <h3 className="px-1 font-medium">
@@ -73,9 +85,12 @@ export function Board({ project, items, order, manual }: Props) {
                     key={item.key}
                     draggable={project.canEdit}
                     onDragStart={() => setDragged(item)}
-                    onDragEnd={() => setDragged(null)}
+                    onDragEnd={() => {
+                      setDragged(null);
+                      setOver(null);
+                    }}
                     onDrop={(event) => drop(event, status.id, item)}
-                    className="rounded-md border border-line bg-surface p-2"
+                    className="group rounded-lg border border-line bg-surface p-2 shadow-sm hover:border-line-strong"
                   >
                     <ItemLink itemKey={item.key} className="rounded font-medium hover:underline">
                       {item.title}
@@ -84,6 +99,8 @@ export function Board({ project, items, order, manual }: Props) {
                       {[
                         item.key,
                         TYPE_NAMES[item.type],
+                        item.priority !== 'MEDIUM' && PRIORITY_NAMES[item.priority],
+                        item.dueDate && `due ${item.dueDate}`,
                         item.assignees.map(({ name }) => name).join(', '),
                       ]
                         .filter(Boolean)
@@ -93,7 +110,7 @@ export function Board({ project, items, order, manual }: Props) {
                       <div className="mt-2 flex gap-1">
                         <select
                           aria-label={`Status of ${item.key}`}
-                          className={`${input} min-w-0 flex-1 text-sm`}
+                          className={`${quiet} ${reveal} min-w-0 flex-1`}
                           value={item.statusId}
                           onChange={(event) =>
                             place(item, event.target.value, current(item.key) ?? null)
@@ -106,37 +123,20 @@ export function Board({ project, items, order, manual }: Props) {
                           ))}
                         </select>
                         {manual && (
-                          <>
-                            <button
-                              type="button"
-                              className={secondaryButton}
-                              aria-label={`Move ${item.key} up`}
-                              disabled={index === 0}
-                              onClick={() => {
-                                const above = cards[index - 1];
-                                if (above) {
-                                  place(item, status.id, keyBefore(order, item.key, above.key));
-                                }
-                              }}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              className={secondaryButton}
-                              aria-label={`Move ${item.key} down`}
-                              disabled={index === cards.length - 1}
-                              onClick={() => place(item, status.id, cards[index + 1]?.key ?? null)}
-                            >
-                              ↓
-                            </button>
-                          </>
+                          <span className={reveal}>
+                            <MoveButtons
+                              itemKey={item.key}
+                              onUp={up(item, status.id, cards[index - 1])}
+                              onDown={down(item, status.id, cards[index + 1])}
+                            />
+                          </span>
                         )}
                       </div>
                     )}
                   </li>
                 )}
               </Cards>
+              {project.canEdit && <AddInStatus projectKey={project.key} status={status} />}
             </section>
           );
         })}

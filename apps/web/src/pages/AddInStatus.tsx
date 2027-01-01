@@ -1,0 +1,65 @@
+import { createItemSchema, type Status } from '@workcharter/shared';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { useValidatedForm } from '../api/form.js';
+import { useCreateItem, useUpdateItem } from '../api/items.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { input, quiet } from '../components/styles.js';
+
+/** Adds tasks where the person is looking: at the foot of a column or group. */
+export function AddInStatus({ projectKey, status }: { projectKey: string; status: Status }) {
+  const [open, setOpen] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const create = useCreateItem(projectKey);
+  const update = useUpdateItem();
+  const { errors, check } = useValidatedForm(createItemSchema, create.error);
+
+  useEffect(() => {
+    if (open) field.current?.focus();
+  }, [open]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const item = check(Object.fromEntries(new FormData(form)));
+    if (!item) return;
+    create.mutate(item, {
+      onSuccess: (created) => {
+        form.reset();
+        // a new item starts in the first status; moving it lets the workflow rules apply
+        if (created.statusId !== status.id) {
+          update.mutate({ key: created.key, changes: { statusId: status.id } });
+        }
+      },
+    });
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className={`${quiet} mt-1 text-muted`} onClick={() => setOpen(true)}>
+        <span aria-hidden="true">+ </span>Add item <span className="sr-only">to {status.name}</span>
+      </button>
+    );
+  }
+
+  return (
+    <form className="mt-2" onSubmit={submit} noValidate>
+      <ErrorMessage error={create.error ?? update.error} />
+      <input
+        ref={field}
+        name="title"
+        aria-label={`New item in ${status.name}`}
+        aria-invalid={errors.title ? true : undefined}
+        placeholder="Title, then Enter"
+        autoComplete="off"
+        className={`${input} text-sm`}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setOpen(false);
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.value) setOpen(false);
+        }}
+      />
+      {errors.title && <p className="text-sm text-danger">{errors.title}</p>}
+    </form>
+  );
+}
