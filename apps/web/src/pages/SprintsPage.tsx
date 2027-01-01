@@ -6,6 +6,7 @@ import { useProject } from '../api/projects.js';
 import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
+import { usePart } from '../components/usePart.js';
 import { TYPE_NAMES } from './labels.js';
 import { NewSprintForm, SprintControls } from './SprintForms.js';
 import { keyBefore } from './view.js';
@@ -21,6 +22,7 @@ export function SprintsPage() {
   if (error) return <ErrorMessage error={error} />;
   if (!project.data || !sprints.data || !items.data) return <p>Loading…</p>;
 
+  const all = items.data;
   const open = sprints.data.filter((sprint) => sprint.state !== 'CLOSED');
   // the running sprint first, as that is the one people come to see
   const ordered = open.toSorted(
@@ -29,10 +31,10 @@ export function SprintsPage() {
   const done = new Set(
     project.data.statuses.filter((status) => status.category === 'DONE').map(({ id }) => id),
   );
-  const backlog = items.data.filter(
+  const backlog = all.filter(
     (item) => !item.sprintId && item.type !== 'EPIC' && !done.has(item.statusId),
   );
-  const shared = { project: project.data, sprints: open, order: items.data };
+  const shared = { project: project.data, sprints: open, order: all };
 
   return (
     <>
@@ -43,12 +45,14 @@ export function SprintsPage() {
       </p>
       <h1 className="text-2xl font-semibold">Backlog and sprints</h1>
 
+      {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
+
       {ordered.map((sprint) => (
         <SprintSection
           key={sprint.id}
           {...shared}
           sprint={sprint}
-          items={items.data.filter((item) => item.sprintId === sprint.id)}
+          items={all.filter((item) => item.sprintId === sprint.id)}
         />
       ))}
 
@@ -106,12 +110,13 @@ function SprintSection({ sprint, ...rest }: Shared & { sprint: Sprint }) {
 function Rows({ project, sprints, order, items }: Shared) {
   const update = useUpdateItem();
   const move = useMoveItem();
+  const { part, more } = usePart(items, 100);
 
   return (
     <>
       <ErrorMessage error={update.error ?? move.error} />
       <ul className="divide-y divide-gray-200">
-        {items.map((item, index) => (
+        {part.map((item, index) => (
           <li key={item.key} className="flex flex-wrap items-center gap-2 py-2">
             <div className="min-w-48 flex-1">
               <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
@@ -176,6 +181,7 @@ function Rows({ project, sprints, order, items }: Shared) {
           </li>
         ))}
       </ul>
+      {more}
     </>
   );
 }

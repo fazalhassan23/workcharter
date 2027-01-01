@@ -1,9 +1,10 @@
 import type { ItemSummary, Project } from '@workcharter/shared';
-import { type DragEvent, useState } from 'react';
+import { type DragEvent, type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useMoveItem } from '../api/items.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
+import { usePart } from '../components/usePart.js';
 import { TYPE_NAMES } from './labels.js';
 import { keyBefore } from './view.js';
 
@@ -65,8 +66,8 @@ export function Board({ project, items, order, manual }: Props) {
               <h3 className="px-1 font-medium">
                 {status.name} <span className="text-gray-600">{cards.length}</span>
               </h3>
-              <ul className="mt-2 min-h-16 space-y-2">
-                {cards.map((item, index) => (
+              <Cards cards={cards}>
+                {(item, index) => (
                   // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
                   <li
                     key={item.key}
@@ -134,12 +135,28 @@ export function Board({ project, items, order, manual }: Props) {
                       </div>
                     )}
                   </li>
-                ))}
-              </ul>
+                )}
+              </Cards>
             </section>
           );
         })}
       </div>
+    </>
+  );
+}
+
+interface CardsProps {
+  cards: ItemSummary[];
+  children: (item: ItemSummary, index: number) => ReactNode;
+}
+
+function Cards({ cards, children }: CardsProps) {
+  const { part, more } = usePart(cards, 50);
+
+  return (
+    <>
+      <ul className="mt-2 min-h-16 space-y-2">{part.map(children)}</ul>
+      {more}
     </>
   );
 }

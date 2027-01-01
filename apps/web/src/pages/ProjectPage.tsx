@@ -75,6 +75,7 @@ function Items({ project }: { project: Project }) {
       <h2 className="mt-6 text-lg font-medium">Items</h2>
       <ErrorMessage error={items.error} />
       {items.isPending && <p>Loading…</p>}
+      {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
       {items.data && shown.length === 0 && (
         <p className="text-gray-600">
           {items.data.length === 0 ? 'Nothing here yet.' : 'Nothing matches these filters.'}

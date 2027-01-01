@@ -114,3 +114,19 @@ export const itemEventSchema = z.object({
   createdAt: z.string(),
 });
 export type ItemEvent = z.infer<typeof itemEventSchema>;
+
+/** Items sent at a time. Clients ask for the next page with `?after=`. */
+export const ITEM_PAGE = 200;
+export const itemPageSchema = z.object({
+  items: z.array(itemSummarySchema),
+  /** The key to ask for more after, or null at the end. */
+  next: z.string().nullable(),
+});
+export type ItemPage = z.infer<typeof itemPageSchema>;
+
+export const HISTORY_PAGE = 50;
+export const historyPageSchema = z.object({
+  events: z.array(itemEventSchema),
+  next: z.string().nullable(),
+});
+export type HistoryPage = z.infer<typeof historyPageSchema>;

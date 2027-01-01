@@ -1,6 +1,5 @@
-import { apiErrorSchema, fieldSchema, itemEventSchema, statusSchema } from '@workcharter/shared';
+import { apiErrorSchema, fieldSchema, historyPageSchema, statusSchema } from '@workcharter/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { z } from 'zod';
 import { startApp, type TestApp } from './app.js';
 import { account, createSpace, getItem, getProject, type Session, setUp } from './session.js';
 
@@ -126,7 +125,7 @@ describe('custom fields, statuses and workflow', () => {
     });
     expect(item.fieldPeople).toEqual([{ id: memberId, name: 'Mo' }]);
     const history = await member.get('/api/v1/items/VAL-1/history').expect(200);
-    expect(z.array(itemEventSchema).parse(history.body)).toContainEqual(
+    expect(historyPageSchema.parse(history.body).events).toContainEqual(
       expect.objectContaining({ field: 'Owner', oldValue: null, newValue: 'Mo' }),
     );
   });
