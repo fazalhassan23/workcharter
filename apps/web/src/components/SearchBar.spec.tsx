@@ -16,4 +16,18 @@ describe('search', () => {
     const link = await screen.findByRole('link', { name: /Write the copy/ });
     expect(link).toHaveAttribute('href', '/items/WEB-1');
   });
+
+  it('runs a command', async () => {
+    renderApp({ me: admin, data: { '/search?q=dark': [] } });
+    await heading('Welcome, Ada');
+
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    const field = screen.getByRole('searchbox', { name: 'Search' });
+    fireEvent.change(field, { target: { value: 'dark' } });
+    fireEvent.submit(field);
+
+    expect(localStorage.getItem('theme')).toBe('dark');
+    expect(screen.getByRole('combobox', { name: 'Theme' })).toHaveValue('dark');
+    localStorage.clear();
+  });
 });

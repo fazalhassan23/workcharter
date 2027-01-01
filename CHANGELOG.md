@@ -4,6 +4,7 @@
 
 - Fixed: server errors from a null character or a year 0000 date, and a page that stayed
   open after its session had run out.
+- Ctrl+K runs commands as well as finding items.
 - A sidebar with every space and project, and tabs across the pages of a project.
 - Dark mode, following the device or chosen under "Theme" in the sidebar.
 - Items open in a panel beside the list or board they were chosen from.
