@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useNotifications } from '../api/notifications.js';
 import { useSignOut } from '../api/session.js';
+import { isExposed } from './exposure.js';
 import { SearchBar } from './SearchBar.js';
 import { ProjectTree } from './Sidebar.js';
 import { secondaryButton, tab } from './styles.js';
@@ -72,7 +73,15 @@ export function Layout({ me, organisationName, children }: Props) {
           </div>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8">
+        {me.role === 'ADMIN' && isExposed(window.location) && (
+          <p role="alert" className="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-danger">
+            This site is not using HTTPS, so passwords can be read on the way. Put a reverse proxy
+            with HTTPS in front of it.
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }
