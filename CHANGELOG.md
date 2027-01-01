@@ -6,6 +6,7 @@
   open after its session had run out.
 - Ctrl+K runs commands as well as finding items.
 - Search is faster on large installations.
+- The panel asks before search, a link or Back would lose unsaved text.
 - Adding an item shows a link to it, as it may be further down than the list shows.
 - Admins can download all data as JSON, from the People page.
 - Commands to export or erase one person's data.

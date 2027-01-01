@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { createProject } from './data.js';
+import { createProject, post } from './data.js';
 
 async function add(page: Page, title: string) {
   await page.getByRole('textbox', { name: 'New item title' }).fill(title);
@@ -114,4 +114,21 @@ test('exports the items as CSV', async ({ page }) => {
   const response = await page.request.get('/api/v1/projects/FLOW/export.csv');
   expect(response.ok()).toBe(true);
   expect(await response.text()).toContain('Write the welcome page');
+});
+
+test('asks before search takes you away from an unsaved comment', async ({ page }) => {
+  await post(page.request, '/projects/WEB/items', { title: 'Half answered' });
+  await post(page.request, '/projects/WEB/items', { title: 'Somewhere else' });
+  await page.goto('/projects/WEB');
+  await page.getByRole('link', { name: 'Half answered', exact: true }).click();
+  const comment = page.getByRole('textbox', { name: 'New comment' });
+  await comment.fill('Not finished');
+
+  page.once('dialog', (confirm) => void confirm.dismiss());
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('dialog', { name: 'Search items' });
+  await search.getByRole('searchbox').fill('Somewhere');
+  await search.getByRole('link', { name: /Somewhere else/ }).click();
+
+  await expect(comment).toHaveValue('Not finished');
 });

@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { type Location, Link, Route, Routes, useLocation, useNavigate } from 'react-router';
+import {
+  type Location,
+  Link,
+  Route,
+  Routes,
+  useBlocker,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import { ItemPage } from '../pages/ItemPage.js';
 import { secondaryButton } from './styles.js';
+
+const DISCARD = 'Discard what you have typed?';
 
 /** An item opened over the page it was chosen from. Escape or Close goes back to that page. */
 export function ItemPanel({ background }: { background: Location }) {
@@ -9,12 +19,24 @@ export function ItemPanel({ background }: { background: Location }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  // set once closing has been agreed to, so that it is not asked about twice
+  const closing = useRef(false);
+  // search, links inside the panel and the back button all leave what was typed behind
+  const blocker = useBlocker(() => !closing.current && holdsUnsaved(dialog.current));
+
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return;
+    if (window.confirm(DISCARD)) blocker.proceed();
+    else blocker.reset();
+  }, [blocker]);
+
   function close() {
-    if (holdsUnsaved(dialog.current) && !window.confirm('Discard what you have typed?')) return;
+    if (holdsUnsaved(dialog.current) && !window.confirm(DISCARD)) return;
+    closing.current = true;
     dialog.current?.close();
   }
 
