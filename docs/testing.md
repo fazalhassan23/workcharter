@@ -28,3 +28,19 @@ what was wrong and what guards them now. Add to it when you find another.
 | SQL in a search                                                                                      | Already treated as plain text                            |                                                       |                               |
 | Many requests at once: creating items, moving them, deleting and restoring one, taking the same name | Numbers stay unique and the losers are told why          |                                                       | `apps/api/test`               |
 | Attachment names with paths, quotes, line breaks, emoji or 400 characters                            | Saved or refused safely; a download never carries a path |                                                       | `apps/api/test`               |
+
+## Speed
+
+Measured by hand in January 2027 on a four-core machine, with PostgreSQL on the same one:
+100,000 items in 20 projects, a comment on every third, and 50 people at once for a minute,
+each doing something about once a second (mostly reading, some edits, comments and moves).
+
+| Request         | 95th percentile before | After        |
+| --------------- | ---------------------- | ------------ |
+| Search          | 3004 ms                | 58 ms        |
+| Everything else | under 350 ms           | under 100 ms |
+
+Search asked for the words in titles, descriptions and comments in one query, which kept
+PostgreSQL from using its text indexes. It now asks once for each. A few requests also
+failed in the first run, while the database was still cold, after waiting three seconds for
+a free connection; none did in later runs. This has not been measured on a small server.
