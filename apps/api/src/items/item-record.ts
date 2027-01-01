@@ -41,6 +41,8 @@ export function toSummary(item: SummaryRecord): ItemSummary {
     startDate: toDate(item.startDate),
     dueDate: toDate(item.dueDate),
     labels: item.labels,
+    points: item.points,
+    sprintId: item.sprintId,
     custom: readValues(item.custom),
     parent: parent && !parent.deletedAt ? toRef(project.key, parent) : null,
     children: {

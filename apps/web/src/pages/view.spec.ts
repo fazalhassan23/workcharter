@@ -12,6 +12,8 @@ const item = (key: string, changes: Partial<ItemSummary> = {}): ItemSummary => (
   startDate: null,
   dueDate: null,
   labels: [],
+  points: null,
+  sprintId: null,
   custom: {},
   parent: null,
   children: { done: 0, total: 0 },

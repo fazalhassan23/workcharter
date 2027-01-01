@@ -4,6 +4,7 @@ import {
   itemTypeSchema,
   prioritySchema,
   type Project,
+  type Sprint,
 } from '@workcharter/shared';
 import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
 
@@ -30,7 +31,11 @@ export interface Property {
 const choices = <T extends string>(names: Record<T, string>, options: readonly T[]) =>
   options.map((value) => ({ value, label: names[value] }));
 
-export function properties(project: Project, items: ItemSummary[]): Property[] {
+export function properties(
+  project: Project,
+  items: ItemSummary[],
+  sprints: Sprint[] = [],
+): Property[] {
   const people = new Map(items.flatMap((item) => item.assignees.map((p) => [p.id, p.name])));
   const labels = [...new Set(items.flatMap((item) => item.labels))].toSorted();
 
@@ -76,6 +81,17 @@ export function properties(project: Project, items: ItemSummary[]): Property[] {
       values: (item) => (item.startDate ? [item.startDate] : []),
     },
     { id: 'due', label: 'Due date', values: (item) => (item.dueDate ? [item.dueDate] : []) },
+    {
+      id: 'sprint',
+      label: 'Sprint',
+      values: (item) => (item.sprintId ? [item.sprintId] : []),
+      choices: sprints.map(({ id, name }) => ({ value: id, label: name })),
+    },
+    {
+      id: 'points',
+      label: 'Points',
+      values: (item) => (item.points === null ? [] : [String(item.points)]),
+    },
     ...project.fields.map((field) => customProperty(field, people)),
   ];
 }

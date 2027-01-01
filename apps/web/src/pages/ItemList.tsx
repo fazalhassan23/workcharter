@@ -31,6 +31,7 @@ function ItemRow({ item, project }: { item: ItemSummary; project: Project }) {
               item.key,
               TYPE_NAMES[item.type],
               item.parent?.type === 'EPIC' && item.parent.title,
+              item.points !== null && `${item.points} points`,
               total > 0 && `${done} of ${total} done`,
               item.dueDate && `due ${item.dueDate}`,
               item.assignees.map(({ name }) => name).join(', '),

@@ -6,3 +6,4 @@ export * from './items.js';
 export * from './projects.js';
 export * from './workflows.js';
 export * from './views.js';
+export * from './sprints.js';

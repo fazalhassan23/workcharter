@@ -42,6 +42,13 @@ export const updateItemSchema = z
     dueDate: date,
     labels,
     assigneeIds,
+    points: z
+      .number('Enter a number')
+      .int('Use a whole number')
+      .min(0, 'Use 0 or more')
+      .max(999, 'Use 999 or fewer')
+      .nullable(),
+    sprintId: z.uuid().nullable(),
     /** Only the fields being changed, by field id. Null clears one. */
     custom: z.record(z.uuid(), fieldValueSchema.nullable()),
     description,
@@ -76,6 +83,8 @@ export const itemSummarySchema = itemRefSchema.extend({
   startDate: z.string().nullable(),
   dueDate: z.string().nullable(),
   labels: z.array(z.string()),
+  points: z.number().nullable(),
+  sprintId: z.string().nullable(),
   custom: z.record(z.string(), fieldValueSchema),
   parent: itemRefSchema.nullable(),
   /** Progress of the items directly below this one. */
