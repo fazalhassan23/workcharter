@@ -5,7 +5,7 @@ import {
   type Project,
   updateItemSchema,
 } from '@workcharter/shared';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useValidatedForm } from '../api/form.js';
 import { useEpics, type useUpdateItem } from '../api/items.js';
 import { useAssignees } from '../api/projects.js';
@@ -13,8 +13,9 @@ import { useSprints } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
-import { button, input } from '../components/styles.js';
+import { button } from '../components/styles.js';
 import { CustomField, personChoices } from './CustomField.js';
+import { Description } from './Description.js';
 import { changedFields } from './item-changes.js';
 import { PRIORITY_NAMES, TYPE_NAMES } from './labels.js';
 
@@ -32,7 +33,6 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
   const epics = useEpics(project.key);
   const sprints = useSprints(project.key);
   const { errors, check } = useValidatedForm(updateItemSchema, updateItem.error);
-  const descriptionId = useId();
 
   const isSubItem = original.parent !== null && original.parent.type !== 'EPIC';
   const inEpic = !isSubItem && original.type !== 'EPIC';
@@ -170,18 +170,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
           </div>
           {errors.assigneeIds && <p className="text-sm text-danger">{errors.assigneeIds}</p>}
         </fieldset>
-        <div>
-          <label htmlFor={descriptionId} className="mb-1 block font-medium">
-            Description
-          </label>
-          <textarea
-            id={descriptionId}
-            name="description"
-            rows={8}
-            className={input}
-            defaultValue={original.description}
-          />
-        </div>
+        <Description text={original.description} canEdit={project.canEdit} />
         {project.canEdit && (
           <button type="submit" className={button} disabled={updateItem.isPending}>
             Save

@@ -3,6 +3,7 @@ import { type FormEvent, useRef, useState } from 'react';
 import { useAddComment, useComments, useDeleteComment, useEditComment } from '../api/comments.js';
 import { useMentionable } from '../api/notifications.js';
 import { useMe } from '../api/session.js';
+import { Markdown } from '../components/Markdown.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
 
@@ -58,7 +59,7 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
           }
         />
       ) : (
-        <p className="whitespace-pre-wrap">{comment.body}</p>
+        <Markdown text={comment.body} />
       )}
       {own && (
         <div className="mt-1 flex gap-2">
