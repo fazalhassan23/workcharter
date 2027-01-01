@@ -5,7 +5,7 @@ import { ThemeSelect } from './ThemeSelect.js';
 afterEach(() => localStorage.clear());
 
 it('remembers a chosen theme and forgets it for "System"', () => {
-  const changed = vi.fn();
+  const changed = vi.fn<() => void>();
   window.addEventListener('themechange', changed);
   render(<ThemeSelect />);
 
