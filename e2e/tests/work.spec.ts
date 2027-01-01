@@ -1,0 +1,101 @@
+import { expect, type Page, test } from '@playwright/test';
+import { createProject } from './data.js';
+
+async function add(page: Page, title: string) {
+  await page.getByRole('textbox', { name: 'New item title' }).fill(title);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('link', { name: title })).toBeVisible();
+}
+
+const titles = (page: Page) => page.locator('main li a');
+
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage({ storageState: 'admin-session.json' });
+  await createProject(page.request, { key: 'FLOW', name: 'Flow', visibility: 'ORGANISATION' });
+  await page.close();
+});
+
+test('adds, edits in the panel, comments and finds an item', async ({ page }) => {
+  await page.goto('/projects/FLOW');
+  await add(page, 'Write the welcome page');
+
+  await page.getByRole('link', { name: 'Write the welcome page' }).click();
+  const panel = page.getByRole('dialog', { name: 'Item' });
+  await panel.getByLabel('Description').fill('Keep it short');
+  await panel.getByRole('button', { name: 'Save' }).click();
+  await expect(panel.getByText('Saved.')).toBeVisible();
+  await panel.getByLabel('New comment').fill('First draft is ready');
+  await panel.getByRole('button', { name: 'Add comment' }).click();
+  await expect(panel.getByText('First draft is ready')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/\/projects\/FLOW$/);
+
+  await page.keyboard.press('Control+k');
+  await page.getByRole('searchbox', { name: 'Search' }).fill('welcome');
+  await expect(
+    page.getByRole('dialog', { name: 'Search items' }).getByRole('link', { name: /welcome/ }),
+  ).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(panel.getByLabel('Description')).toHaveValue('Keep it short');
+
+  // a reload keeps the panel; the same address opened afresh is the item's own page
+  await page.reload();
+  await expect(panel.getByLabel('Description')).toHaveValue('Keep it short');
+  await page.goto('/');
+  await page.goto('/items/FLOW-1');
+  await expect(page.getByRole('heading', { level: 1, name: /Write the welcome/ })).toBeVisible();
+  await expect(panel).toHaveCount(0);
+});
+
+test('keeps what is changed from the rows', async ({ page }) => {
+  await page.goto('/projects/FLOW');
+  await add(page, 'Second');
+  await add(page, 'Third');
+
+  await page.getByRole('button', { name: /^Rename FLOW-2$/ }).click();
+  await page.getByRole('textbox', { name: 'Title of FLOW-2' }).fill('Second, renamed');
+  await page.keyboard.press('Enter');
+  await page.getByRole('combobox', { name: 'Priority of FLOW-2' }).selectOption('URGENT');
+
+  const rows = page.locator('main li');
+  await rows.filter({ hasText: 'Third' }).dragTo(rows.filter({ hasText: 'Write the welcome' }));
+  await expect(titles(page)).toHaveText(['Third', 'Write the welcome page', 'Second, renamed']);
+
+  await page.reload();
+  await expect(titles(page)).toHaveText(['Third', 'Write the welcome page', 'Second, renamed']);
+  await expect(page.getByRole('combobox', { name: 'Priority of FLOW-2' })).toHaveValue('URGENT');
+});
+
+test('moves and adds cards on the board', async ({ page }) => {
+  await page.goto('/projects/FLOW?layout=board');
+  const done = page.getByRole('region', { name: 'Done' });
+  const card = page.getByRole('listitem').filter({ hasText: 'Third' });
+
+  await card.dragTo(done);
+  await expect(done.getByRole('link', { name: 'Third' })).toBeVisible();
+
+  await done.getByRole('button', { name: 'Add item to Done' }).click();
+  await page.keyboard.type('Already finished');
+  await page.keyboard.press('Enter');
+  await expect(done.getByRole('link', { name: 'Already finished' })).toBeVisible();
+
+  await page.reload();
+  await expect(done.getByRole('link')).toHaveCount(2);
+});
+
+test('remembers the chosen theme', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Theme').selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByLabel('Theme').selectOption('system');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('exports the items as CSV', async ({ page }) => {
+  const response = await page.request.get('/api/v1/projects/FLOW/export.csv');
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('Write the welcome page');
+});

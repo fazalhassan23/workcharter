@@ -19,6 +19,7 @@
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
     "test": "pnpm build:shared && pnpm -r test",
     "test:integration": "pnpm build:shared && pnpm -r test:integration",
+    "test:e2e": "pnpm build && pnpm --filter @workcharter/e2e test:e2e",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "devDependencies": {

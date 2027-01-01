@@ -58,3 +58,13 @@ Components use named colours (`bg-surface`, `text-muted`, `border-line`) from
 `apps/web/src/index.css`, never a Tailwind palette colour, so that light and dark both keep
 working. `apps/web/public/theme.js` picks the theme before the page is drawn; it is a
 separate file because the content security policy forbids inline scripts.
+
+## Browser tests
+
+`pnpm test:e2e` builds the app, starts it on a new PostgreSQL container and drives it in
+Chromium: the main flows, what a guest may see, and an accessibility check (axe, WCAG 2.2 AA)
+of each page in both themes. It needs Docker. The first time, fetch the browser with
+`pnpm --filter @workcharter/e2e exec playwright install chromium`.
+
+An automatic check finds only some accessibility problems, so also try new screens with the
+keyboard alone.
