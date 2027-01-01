@@ -85,7 +85,8 @@ Live updates use a WebSocket, so a reverse proxy has to pass upgrade requests th
 WorkCharter serves plain HTTP, which is only suitable for a network you trust. Put a
 reverse proxy with HTTPS in front of it before exposing it to the internet, and add
 `WORKCHARTER_TRUST_PROXY=true` to `deploy/.env` so that it sees each visitor's address.
-Only do that behind a proxy, because visitors could otherwise fake their address.
+Only do that behind a proxy, because visitors could otherwise fake their address. Admins see
+a warning in the app while it is reached over plain HTTP at a public address.
 
 ### Locked out
 
