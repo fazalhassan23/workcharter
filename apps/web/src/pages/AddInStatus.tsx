@@ -1,4 +1,4 @@
-import { createItemSchema, type Status } from '@workcharter/shared';
+import { type CreateItemInput, createItemSchema, type Status } from '@workcharter/shared';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useValidatedForm } from '../api/form.js';
 import { useCreateItem, useUpdateItem } from '../api/items.js';
@@ -17,19 +17,25 @@ export function AddInStatus({ projectKey, status }: { projectKey: string; status
     if (open) field.current?.focus();
   }, [open]);
 
+  // not `mutate`, whose callbacks run only for the last of several quick additions
+  async function add(item: CreateItemInput) {
+    const created = await create.mutateAsync(item);
+    // a new item starts in the first status; moving it lets the workflow rules apply
+    if (created.statusId !== status.id) {
+      await update.mutateAsync({ key: created.key, changes: { statusId: status.id } });
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const item = check(Object.fromEntries(new FormData(form)));
     if (!item) return;
-    create.mutate(item, {
-      onSuccess: (created) => {
-        form.reset();
-        // a new item starts in the first status; moving it lets the workflow rules apply
-        if (created.statusId !== status.id) {
-          update.mutate({ key: created.key, changes: { statusId: status.id } });
-        }
-      },
+    // cleared at once, so that the next title can be typed while this one is saved
+    form.reset();
+    // the refusal is shown above the field, which gets the title back if still empty
+    add(item).catch(() => {
+      if (field.current && !field.current.value) field.current.value = item.title;
     });
   }
 

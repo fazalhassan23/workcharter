@@ -66,6 +66,12 @@ body {
   color: var(--ink);
 }
 
+/* a long title with no spaces must wrap rather than push the page sideways */
+main,
+dialog {
+  overflow-wrap: anywhere;
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

@@ -26,7 +26,10 @@ test('adds, edits in the panel, comments and finds an item', async ({ page }) =>
   await expect(panel.getByText('Saved.')).toBeVisible();
   await panel.getByLabel('New comment').fill('First draft is ready');
   await panel.getByRole('button', { name: 'Add comment' }).click();
-  await expect(panel.getByText('First draft is ready')).toBeVisible();
+  await expect(
+    panel.getByRole('listitem').filter({ hasText: 'First draft is ready' }),
+  ).toBeVisible();
+  await expect(panel.getByLabel('New comment')).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/\/projects\/FLOW$/);
@@ -82,6 +85,19 @@ test('moves and adds cards on the board', async ({ page }) => {
 
   await page.reload();
   await expect(done.getByRole('link')).toHaveCount(2);
+});
+
+test('keeps every title when several are added quickly', async ({ page }) => {
+  await page.goto('/projects/FLOW?layout=board');
+  const review = page.getByRole('region', { name: 'In review' });
+  await review.getByRole('button', { name: 'Add item to In review' }).click();
+  for (const title of ['One', 'Two', 'Three']) {
+    await page.keyboard.type(title);
+    await page.keyboard.press('Enter');
+  }
+  await expect(review.getByRole('link')).toHaveCount(3);
+  await page.reload();
+  await expect(review.getByRole('link')).toHaveCount(3);
 });
 
 test('remembers the chosen theme', async ({ page }) => {

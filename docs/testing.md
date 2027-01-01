@@ -1,0 +1,17 @@
+# Testing
+
+`pnpm check` runs the unit tests, `pnpm test:integration` the API against PostgreSQL and
+`pnpm test:e2e` the browser tests. This page records the corner cases that have been tried,
+what was wrong and what guards them now. Add to it when you find another.
+
+## Interface
+
+| Case                                                          | What happened                                   | Now                                              | Guarded by                       |
+| ------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------ | -------------------------------- |
+| Several items added quickly to one column                     | Only the last was moved to that status          | Each is moved                                    | `e2e/tests/work.spec.ts`         |
+| A very long title with no spaces, on a phone                  | The page scrolled sideways                      | The title wraps                                  | `e2e/tests/small-screen.spec.ts` |
+| The board on a phone                                          | The page scrolled sideways as well as the board | Only the board scrolls                           | `e2e/tests/small-screen.spec.ts` |
+| Escape or Close with an unsaved title, description or comment | Lost without a word                             | Asks first                                       | `ProjectPage.spec.tsx`           |
+| Selecting text in a field inside a row that can be dragged    | Would drag the row                              | The row is not draggable while a field has focus | by hand                          |
+| Dismissing the file chooser inside the item panel             | Would close the panel                           | Ignored                                          | by hand                          |
+| Deleting an item opened from the backlog                      | Went to the item list                           | Goes back to the backlog                         | by hand                          |
