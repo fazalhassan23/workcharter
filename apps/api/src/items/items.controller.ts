@@ -1,17 +1,17 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
 import {
   type CreateItemInput,
   createItemSchema,
   type DeletedItem,
   type Item,
-  type ItemEvent,
+  type HistoryPage,
+  type ItemPage,
   type ItemRef,
-  type ItemSummary,
   type MoveItemInput,
   moveItemSchema,
   updateItemSchema,
 } from '@workcharter/shared';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { CurrentUser } from '../auth/decorators.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import type { User } from '../generated/prisma/client.js';
@@ -26,8 +26,12 @@ export class ItemsController {
   ) {}
 
   @Get('projects/:key/items')
-  list(@CurrentUser() user: User, @Param('key') key: string): Promise<ItemSummary[]> {
-    return this.items.list(user, key);
+  list(
+    @CurrentUser() user: User,
+    @Param('key') key: string,
+    @Query('after', new ZodPipe(z.string().optional())) after?: string,
+  ): Promise<ItemPage> {
+    return this.items.list(user, key, after);
   }
 
   @Post('projects/:key/items')
@@ -90,7 +94,20 @@ export class ItemsController {
   }
 
   @Get('items/:itemKey/history')
-  history(@CurrentUser() user: User, @Param('itemKey') itemKey: string): Promise<ItemEvent[]> {
-    return this.items.history(user, itemKey);
+  history(
+    @CurrentUser() user: User,
+    @Param('itemKey') itemKey: string,
+    @Query(
+      'before',
+      new ZodPipe(
+        z
+          .string()
+          .regex(/^\d{1,18}$/)
+          .optional(),
+      ),
+    )
+    before?: string,
+  ): Promise<HistoryPage> {
+    return this.items.history(user, itemKey, before);
   }
 }

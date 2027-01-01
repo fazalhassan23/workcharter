@@ -1,4 +1,4 @@
-import { LIVE_PATH, itemSummarySchema, savedViewSchema } from '@workcharter/shared';
+import { LIVE_PATH, itemPageSchema, savedViewSchema } from '@workcharter/shared';
 import { io, type Socket } from 'socket.io-client';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,10 +15,7 @@ describe('order, saved views and live updates', () => {
 
   async function order(projectKey: string) {
     const response = await member.get(`/api/v1/projects/${projectKey}/items`).expect(200);
-    return z
-      .array(itemSummarySchema)
-      .parse(response.body)
-      .map((item) => item.title);
+    return itemPageSchema.parse(response.body).items.map((item) => item.title);
   }
 
   /** A browser's live connection, signed in as one person. */

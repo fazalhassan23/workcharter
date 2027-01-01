@@ -39,7 +39,7 @@ const item: Item = {
 
 const data = {
   '/projects/WEB': project,
-  '/projects/WEB/items': [item],
+  '/projects/WEB/items': { items: [item], next: null },
   '/projects/WEB/views': [],
   '/projects/WEB/sprints': [],
   '/items/WEB-1/comments': [],
@@ -51,7 +51,7 @@ const data = {
   '/projects/WEB/assignees': [],
   '/projects/WEB/epics': [],
   '/items/WEB-1': item,
-  '/items/WEB-1/history': [],
+  '/items/WEB-1/history': { events: [], next: null },
 };
 
 const sent = (fetch: ReturnType<typeof renderApp>, method: string) =>
@@ -115,6 +115,24 @@ describe('project and item pages', () => {
 
     expect(screen.getByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Sprint of WEB-1' })).toHaveValue('');
+  });
+
+  it('fetches the pages after the first without being asked', async () => {
+    const later = { ...item, key: 'WEB-2', title: 'Write the footer' };
+    renderApp(
+      {
+        me: admin,
+        data: {
+          ...data,
+          '/projects/WEB/items': { items: [item], next: 'WEB-1' },
+          '/projects/WEB/items?after=WEB-1': { items: [later], next: null },
+        },
+      },
+      '/projects/WEB',
+    );
+
+    expect(await screen.findByRole('link', { name: 'Write the footer' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
   });
 
   it('saves only the fields that were changed', async () => {

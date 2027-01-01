@@ -1,22 +1,48 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type CreateItemInput,
   deletedItemSchema,
-  itemEventSchema,
+  historyPageSchema,
+  itemPageSchema,
   itemRefSchema,
   itemSchema,
-  itemSummarySchema,
   type MoveItemInput,
   type UpdateItemInput,
 } from '@workcharter/shared';
+import { useEffect, useMemo } from 'react';
 import { z } from 'zod';
 import { call, send } from './client.js';
 
-export const useItems = (projectKey: string) =>
-  useQuery({
+/**
+ * Every item of a project in manual order. The first page is shown as soon as it arrives
+ * and the rest follow, because filtering and grouping need all of them.
+ */
+export function useItems(projectKey: string) {
+  const query = useInfiniteQuery({
     queryKey: ['items', 'list', projectKey],
-    queryFn: () => call(z.array(itemSummarySchema), 'GET', `/projects/${projectKey}/items`),
+    queryFn: ({ pageParam }) =>
+      call(
+        itemPageSchema,
+        'GET',
+        `/projects/${projectKey}/items${pageParam ? `?after=${pageParam}` : ''}`,
+      ),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.next,
   });
+  const { data: pages, hasNextPage, isFetching, fetchNextPage, error } = query;
+
+  useEffect(() => {
+    if (hasNextPage && !isFetching && !error) void fetchNextPage();
+  }, [hasNextPage, isFetching, error, fetchNextPage]);
+
+  const data = useMemo(() => {
+    // an item moved while pages were loading can turn up in two of them
+    const items = pages?.pages.flatMap((page) => page.items);
+    return items && [...new Map(items.map((item) => [item.key, item])).values()];
+  }, [pages]);
+
+  return { data, error, isPending: query.isPending, loadingMore: hasNextPage };
+}
 
 export const useItem = (itemKey: string) =>
   useQuery({
@@ -37,9 +63,16 @@ export const useDeletedItems = (projectKey: string) =>
   });
 
 export const useHistory = (itemKey: string) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ['items', 'history', itemKey],
-    queryFn: () => call(z.array(itemEventSchema), 'GET', `/items/${itemKey}/history`),
+    queryFn: ({ pageParam }) =>
+      call(
+        historyPageSchema,
+        'GET',
+        `/items/${itemKey}/history${pageParam ? `?before=${pageParam}` : ''}`,
+      ),
+    initialPageParam: '',
+    getNextPageParam: (last) => last.next,
   });
 
 /** One change can show up in lists, parents and history, so all item data is refreshed. */

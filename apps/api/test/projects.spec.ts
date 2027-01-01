@@ -1,7 +1,7 @@
 import {
   issuedPasswordSchema,
-  itemEventSchema,
-  itemSummarySchema,
+  historyPageSchema,
+  itemPageSchema,
   itemSchema,
   projectSchema,
   spaceSchema,
@@ -70,10 +70,7 @@ describe('spaces, projects and items', () => {
 
   async function listKeys(projectKey: string) {
     const response = await member.get(`/api/v1/projects/${projectKey}/items`).expect(200);
-    return z
-      .array(itemSummarySchema)
-      .parse(response.body)
-      .map((item) => item.key);
+    return itemPageSchema.parse(response.body).items.map((item) => item.key);
   }
 
   beforeAll(async () => {
@@ -240,7 +237,7 @@ describe('spaces, projects and items', () => {
       .expect(200);
 
     const response = await member.get('/api/v1/items/LOG-1/history').expect(200);
-    const events = z.array(itemEventSchema).parse(response.body);
+    const events = historyPageSchema.parse(response.body).events;
     expect(events.map((event) => [event.field, event.oldValue, event.newValue])).toEqual(
       expect.arrayContaining([
         ['title', 'Before', 'After'],

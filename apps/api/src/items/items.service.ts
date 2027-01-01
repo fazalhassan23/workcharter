@@ -3,10 +3,12 @@ import {
   type CreateItemInput,
   type DeletedItem,
   type Item,
-  type ItemEvent,
-  type ItemSummary,
+  type ItemPage,
   type ItemRef,
   RESTORE_DAYS,
+  HISTORY_PAGE,
+  type HistoryPage,
+  ITEM_PAGE,
 } from '@workcharter/shared';
 import { invalidField } from '../common/errors.js';
 import { DatabaseService } from '../database/database.service.js';
@@ -15,7 +17,7 @@ import { ProjectAccess } from '../projects/access.service.js';
 import { readValues } from './custom-values.js';
 import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-record.js';
 import { recordSnapshots } from '../sprints/snapshots.js';
-import { findInProject, lockProject, parseItemKey } from './lookup.js';
+import { findInProject, liveItem, lockProject, parseItemKey } from './lookup.js';
 import { placementProblem } from './placement.js';
 
 /** Items that stand on their own in a project, which is all but sub-items. */
@@ -30,15 +32,33 @@ export class ItemsService {
     private readonly access: ProjectAccess,
   ) {}
 
-  /** The whole project in manual order. The web app filters and sorts what it gets. */
-  async list(user: User, projectKey: string): Promise<ItemSummary[]> {
+  /** A page of the project in manual order, starting after the item with that key. */
+  async list(user: User, projectKey: string, after?: string): Promise<ItemPage> {
     const { project } = await this.access.find(user, projectKey);
     const items = await this.database.client.item.findMany({
-      where: { projectId: project.id, deletedAt: null, ...notSubItem },
+      where: {
+        projectId: project.id,
+        deletedAt: null,
+        AND: [notSubItem, after ? await this.after(project.id, after) : {}],
+      },
       include: summaryInclude,
       orderBy: [{ position: 'asc' }, { number: 'asc' }],
+      // one more than a page, to know whether there is another
+      take: ITEM_PAGE + 1,
     });
-    return items.map(toSummary);
+    const page = items.slice(0, ITEM_PAGE).map(toSummary);
+    return { items: page, next: items.length > ITEM_PAGE ? (page.at(-1)?.key ?? null) : null };
+  }
+
+  /** What follows an item, which still counts if it has just been deleted. */
+  private async after(projectId: string, itemKey: string): Promise<Prisma.ItemWhereInput> {
+    const { number } = parseItemKey(itemKey);
+    const item = await this.database.client.item.findUnique({
+      where: { projectId_number: { projectId, number } },
+    });
+    if (!item) throw new NotFoundException();
+    const { position } = item;
+    return { OR: [{ position: { gt: position } }, { position, number: { gt: number } }] };
   }
 
   async reorder(user: User, itemKey: string, afterKey: string | null): Promise<void> {
@@ -144,24 +164,28 @@ export class ItemsService {
     return toItem(item, people);
   }
 
-  async history(user: User, itemKey: string): Promise<ItemEvent[]> {
+  /** Newest first, a page at a time, going back from the event with id `before`. */
+  async history(user: User, itemKey: string, before?: string): Promise<HistoryPage> {
     const { projectKey, number } = parseItemKey(itemKey);
     const { project } = await this.access.find(user, projectKey);
-    const item = await this.database.client.item.findFirst({
-      where: { projectId: project.id, number, deletedAt: null },
-      include: {
-        events: { include: { actor: { select: { name: true } } }, orderBy: { id: 'desc' } },
-      },
+    const item = await liveItem(this.database.client, project.id, number);
+    const events = await this.database.client.itemEvent.findMany({
+      where: { itemId: item.id, id: before ? { lt: BigInt(before) } : undefined },
+      include: { actor: { select: { name: true } } },
+      orderBy: { id: 'desc' },
+      take: HISTORY_PAGE + 1,
     });
-    if (!item) throw new NotFoundException();
-    return item.events.map(({ id, actor, field, oldValue, newValue, createdAt }) => ({
-      id: String(id),
-      actor: actor.name,
-      field,
-      oldValue,
-      newValue,
-      createdAt: createdAt.toISOString(),
-    }));
+    const page = events
+      .slice(0, HISTORY_PAGE)
+      .map(({ id, actor, field, oldValue, newValue, createdAt }) => ({
+        id: String(id),
+        actor: actor.name,
+        field,
+        oldValue,
+        newValue,
+        createdAt: createdAt.toISOString(),
+      }));
+    return { events: page, next: events.length > HISTORY_PAGE ? (page.at(-1)?.id ?? null) : null };
   }
 
   /** Deletes an item with its sub-items. An epic only groups, so its items stay. */

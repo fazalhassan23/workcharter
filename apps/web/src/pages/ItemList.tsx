@@ -3,15 +3,21 @@ import { Link } from 'react-router';
 import { useUpdateItem } from '../api/items.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input } from '../components/styles.js';
+import { usePart } from '../components/usePart.js';
 import { TYPE_NAMES } from './labels.js';
 
 export function ItemList({ items, project }: { items: ItemSummary[]; project: Project }) {
+  const { part, more } = usePart(items, 100);
+
   return (
-    <ul className="divide-y divide-gray-200">
-      {items.map((item) => (
-        <ItemRow key={item.key} item={item} project={project} />
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y divide-gray-200">
+        {part.map((item) => (
+          <ItemRow key={item.key} item={item} project={project} />
+        ))}
+      </ul>
+      {more}
+    </>
   );
 }
 

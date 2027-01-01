@@ -1,4 +1,4 @@
-import { importResultSchema, itemSummarySchema } from '@workcharter/shared';
+import { importResultSchema, itemPageSchema } from '@workcharter/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { startApp, type TestApp } from './app.js';
@@ -53,7 +53,7 @@ async function send(body: Record<string, unknown>) {
 
 async function items() {
   const response = await admin.get('/api/v1/projects/WEB/items').expect(200);
-  return z.array(itemSummarySchema).parse(response.body);
+  return itemPageSchema.parse(response.body).items;
 }
 
 describe('CSV import and export', () => {
