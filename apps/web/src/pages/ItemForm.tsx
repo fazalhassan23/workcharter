@@ -48,7 +48,8 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
   return (
     <form onSubmit={submit} noValidate>
       <ErrorMessage error={updateItem.error} />
-      <fieldset disabled={!project.canEdit} className="space-y-4">
+      {/* a fieldset is otherwise as wide as its widest line of code, and the page with it */}
+      <fieldset disabled={!project.canEdit} className="min-w-0 space-y-4">
         <Field label="Title" name="title" defaultValue={original.title} error={errors.title} />
         <div className="grid gap-4 sm:grid-cols-3">
           <SelectField label="Status" name="statusId" defaultValue={original.statusId}>
