@@ -22,7 +22,7 @@ export function ItemList({ items, project, order }: Props) {
   const move = useMoveItem();
   const [dragged, setDragged] = useState<string | null>(null);
   // a draggable row would take over selecting text in a field inside it
-  const [typing, setTyping] = useState(false);
+  const [inField, setInField] = useState(false);
   const reorder = project.canEdit ? order : undefined;
 
   function place(key: string, target: ItemSummary) {
@@ -53,9 +53,9 @@ export function ItemList({ items, project, order }: Props) {
               <li
                 key={item.key}
                 className="group px-3 py-2 first:rounded-t-lg last:rounded-b-lg hover:bg-hover"
-                draggable={reorder !== undefined && !typing}
-                onFocus={(event) => setTyping(event.target instanceof HTMLInputElement)}
-                onBlur={() => setTyping(false)}
+                draggable={reorder !== undefined && !inField}
+                // decided at the press: a field that is removed never says it lost focus
+                onPointerDown={(event) => setInField(event.target instanceof HTMLInputElement)}
                 onDragStart={() => setDragged(item.key)}
                 onDragEnd={() => setDragged(null)}
                 onDragOver={(event) => {
