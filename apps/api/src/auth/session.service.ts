@@ -28,8 +28,17 @@ export class SessionService {
     response.cookie(COOKIE, token, { ...cookieOptions(request), expires: expiresAt });
   }
 
-  async findUser(request: Request): Promise<User | null> {
-    const token = readToken(request);
+  findUser(request: Request): Promise<User | null> {
+    return this.findByToken(readToken(request));
+  }
+
+  /** For connections that bring their cookies as a plain header. */
+  findByCookieHeader(header = ''): Promise<User | null> {
+    const pair = header.split('; ').find((each) => each.startsWith(`${COOKIE}=`));
+    return this.findByToken(pair?.slice(COOKIE.length + 1));
+  }
+
+  private async findByToken(token: string | undefined): Promise<User | null> {
     if (!token) return null;
 
     const session = await this.database.client.session.findUnique({

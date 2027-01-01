@@ -4,7 +4,7 @@ Self-hosted project management that aims to combine the structure of Jira with t
 ease of ClickUp. Free and open source.
 
 **Status:** early development. You can install it, manage accounts, and organise work
-into spaces, projects and items. Boards, sprints and reports are still to come.
+into spaces, projects and items, with list and board views. Sprints and reports are still to come.
 
 ## Run it
 
@@ -35,6 +35,9 @@ key, starts from a Simple, Kanban or Scrum template, and holds **items**: epics,
 tasks and bugs. Epics group the others, and those can have one level of sub-items.
 Deleted items can be restored for 30 days.
 
+A project shows as a list or a board, with filters, sorting and grouping that can be saved
+as views. Changes by other people appear without reloading.
+
 In project settings, a lead can rename, add and reorder statuses, restrict which moves are
 allowed, require details before a move, and add custom fields.
 
@@ -50,6 +53,8 @@ A private project is visible to its members and admins only.
 The health check is at `/api/v1/health`.
 
 ### HTTPS
+
+Live updates use a WebSocket, so a reverse proxy has to pass upgrade requests through.
 
 WorkCharter serves plain HTTP, which is only suitable for a network you trust. Put a
 reverse proxy with HTTPS in front of it before exposing it to the internet, and add

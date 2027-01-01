@@ -1,14 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import {
   type CreateItemInput,
   createItemSchema,
   type DeletedItem,
   type Item,
   type ItemEvent,
-  type ItemPage,
   type ItemRef,
-  type ListItemsQuery,
-  listItemsSchema,
+  type ItemSummary,
+  type MoveItemInput,
+  moveItemSchema,
   updateItemSchema,
 } from '@workcharter/shared';
 import type { z } from 'zod';
@@ -26,12 +26,8 @@ export class ItemsController {
   ) {}
 
   @Get('projects/:key/items')
-  list(
-    @CurrentUser() user: User,
-    @Param('key') key: string,
-    @Query(new ZodPipe(listItemsSchema)) query: ListItemsQuery,
-  ): Promise<ItemPage> {
-    return this.items.list(user, key, query);
+  list(@CurrentUser() user: User, @Param('key') key: string): Promise<ItemSummary[]> {
+    return this.items.list(user, key);
   }
 
   @Post('projects/:key/items')
@@ -66,6 +62,19 @@ export class ItemsController {
   ): Promise<Item> {
     await this.updates.update(user, itemKey, changes);
     return this.items.get(user, itemKey);
+  }
+
+  /** A drag on the board: maybe a new status, and a new place in the order. */
+  @Post('items/:itemKey/move')
+  @HttpCode(204)
+  async move(
+    @CurrentUser() user: User,
+    @Param('itemKey') itemKey: string,
+    @Body(new ZodPipe(moveItemSchema)) { statusId, afterKey }: MoveItemInput,
+  ): Promise<void> {
+    // the status first, so that a move the workflow refuses changes nothing
+    if (statusId) await this.updates.update(user, itemKey, { statusId });
+    await this.items.reorder(user, itemKey, afterKey);
   }
 
   @Delete('items/:itemKey')

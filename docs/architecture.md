@@ -38,3 +38,8 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   broker is needed.
 - Accounts are created by an admin. There is no public sign-up and no default password.
 - No telemetry.
+- A live update says only that a project changed. Browsers then ask again, so the usual
+  permission checks decide what each person sees.
+- A project's items are sent in one answer and filtered and sorted in the browser. A view
+  is the query string of the project page, which is also what a saved view stores.
+- Manual order is a number on each item. A move shifts the items after it.

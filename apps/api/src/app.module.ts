@@ -6,11 +6,13 @@ import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FieldsModule } from './fields/fields.module.js';
 import { ItemsModule } from './items/items.module.js';
+import { LiveModule } from './live/live.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { SetupModule } from './setup/setup.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
 import { SystemModule } from './system/system.module.js';
 import { UsersModule } from './users/users.module.js';
+import { ViewsModule } from './views/views.module.js';
 import { WorkflowsModule } from './workflows/workflows.module.js';
 
 @Module({
@@ -25,6 +27,8 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     ItemsModule,
     WorkflowsModule,
     FieldsModule,
+    ViewsModule,
+    LiveModule,
     SystemModule,
     ServeStaticModule.forRootAsync({
       inject: [ENV],

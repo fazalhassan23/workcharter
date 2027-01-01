@@ -1,27 +1,21 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type CreateItemInput,
   deletedItemSchema,
   itemEventSchema,
-  itemPageSchema,
   itemRefSchema,
   itemSchema,
+  itemSummarySchema,
+  type MoveItemInput,
   type UpdateItemInput,
 } from '@workcharter/shared';
 import { z } from 'zod';
 import { call, send } from './client.js';
 
 export const useItems = (projectKey: string) =>
-  useInfiniteQuery({
+  useQuery({
     queryKey: ['items', 'list', projectKey],
-    queryFn: ({ pageParam }) =>
-      call(
-        itemPageSchema,
-        'GET',
-        `/projects/${projectKey}/items${pageParam ? `?cursor=${pageParam}` : ''}`,
-      ),
-    initialPageParam: 0,
-    getNextPageParam: (page) => page.nextCursor,
+    queryFn: () => call(z.array(itemSummarySchema), 'GET', `/projects/${projectKey}/items`),
   });
 
 export const useItem = (itemKey: string) =>
@@ -94,3 +88,8 @@ export function useDeleteItem() {
 
 export const useRestoreItem = () =>
   useItemMutation((key: string) => call(itemSchema, 'POST', `/items/${key}/restore`));
+
+export const useMoveItem = () =>
+  useItemMutation(({ key, ...move }: MoveItemInput & { key: string }) =>
+    send('POST', `/items/${key}/move`, move),
+  );

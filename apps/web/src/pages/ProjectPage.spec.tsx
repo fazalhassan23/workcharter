@@ -37,7 +37,8 @@ const item: Item = {
 
 const data = {
   '/projects/WEB': project,
-  '/projects/WEB/items': { items: [item], nextCursor: null },
+  '/projects/WEB/items': [item],
+  '/projects/WEB/views': [],
   '/projects/WEB/deleted-items': [],
   '/projects/WEB/assignees': [],
   '/projects/WEB/epics': [],
@@ -77,7 +78,7 @@ describe('project and item pages', () => {
     await heading('Website');
 
     expect(await screen.findByRole('link', { name: 'Write the copy' })).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'New item title' })).not.toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Status of WEB-1' })).toBeDisabled();
   });
 
