@@ -58,6 +58,16 @@ A private project is visible to its members and admins only.
 
 The health check is at `/api/v1/health`.
 
+### Back up, restore and upgrade
+
+```sh
+deploy/backup.sh                        # database and files, in one archive
+deploy/restore.sh workcharter-….tar.gz  # replaces everything with the archive
+deploy/upgrade.sh                       # backs up, then moves to the newest version
+```
+
+See [docs/operating.md](docs/operating.md) for what each does and for all settings.
+
 ### HTTPS
 
 Live updates use a WebSocket, so a reverse proxy has to pass upgrade requests through.

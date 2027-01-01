@@ -44,6 +44,8 @@ jobs:
           curl --fail http://localhost:8080/ | grep WorkCharter
           curl --fail http://localhost:8080/api/v1/setup/status | grep '"required":true'
           docker compose -f deploy/compose.yaml logs app | grep "Setup code"
+      - name: Back up and restore
+        run: deploy/check-backup.sh
       - name: Show logs
         if: failure()
         run: docker compose -f deploy/compose.yaml logs

@@ -7,3 +7,4 @@
 .git
 **/.vitest
 apps/api/data
+**/workcharter-*.tar.gz
