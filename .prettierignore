@@ -1,0 +1,6 @@
+dist
+coverage
+generated
+pnpm-lock.yaml
+LICENSE
+.vitest
