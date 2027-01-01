@@ -44,3 +44,14 @@ Search asked for the words in titles, descriptions and comments in one query, wh
 PostgreSQL from using its text indexes. It now asks once for each. A few requests also
 failed in the first run, while the database was still cold, after waiting three seconds for
 a free connection; none did in later runs. This has not been measured on a small server.
+
+Repeated with the server and PostgreSQL held to two cores, the load of the smallest target
+size (50 people), every kind of request stayed under 120 ms at the 95th percentile. The list
+and the board of a project with 500 items showed in about half a second on the same machine.
+Both are within the targets (reads under 300 ms, writes under 500 ms, a board within 2 s).
+With 200 people at the same pace (about 190 requests a second) nothing failed, but the
+targets were missed: reads took up to 540 ms and writes up to 770 ms at the 95th
+percentile, on four cores that also ran the load itself. The server runs on one core, which
+was busy more than nine tenths of the time, mostly in the database library and in freeing
+memory. Serving that many at that pace needs that cost brought down, or more than one
+server process, which live updates do not support yet.
