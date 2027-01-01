@@ -6,3 +6,4 @@ LICENSE
 .vitest
 test-results
 e2e/admin-session.json
+docs/openapi.json
