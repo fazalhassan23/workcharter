@@ -1,14 +1,20 @@
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { AuthModule } from './auth/auth.module.js';
 import { ConfigModule, ENV } from './config/config.module.js';
 import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
+import { SetupModule } from './setup/setup.module.js';
 import { SystemModule } from './system/system.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
     ConfigModule,
     DatabaseModule,
+    AuthModule,
+    SetupModule,
+    UsersModule,
     SystemModule,
     ServeStaticModule.forRootAsync({
       inject: [ENV],

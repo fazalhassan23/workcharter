@@ -1,19 +1,40 @@
-import { useQuery } from '@tanstack/react-query';
-import { fetchHealth } from './api/health.js';
+import { Navigate, Route, Routes, useNavigate } from 'react-router';
+import { useMe, useSetupStatus } from './api/session.js';
+import { Layout } from './components/Layout.js';
+import { ChangePasswordPage } from './pages/ChangePasswordPage.js';
+import { HomePage } from './pages/HomePage.js';
+import { SetupPage } from './pages/SetupPage.js';
+import { SignInPage } from './pages/SignInPage.js';
+import { UsersPage } from './pages/UsersPage.js';
 
 export function App() {
-  const health = useQuery({ queryKey: ['health'], queryFn: fetchHealth });
+  const setup = useSetupStatus();
+  const me = useMe();
+  const navigate = useNavigate();
+
+  if (setup.isPending || me.isPending) return <Notice>Loading…</Notice>;
+  if (!setup.data || me.data === undefined) return <Notice>Cannot reach the server.</Notice>;
+
+  if (setup.data.required) return <SetupPage />;
+  if (!me.data) return <SignInPage organisationName={setup.data.organisationName} />;
+  if (me.data.mustChangePassword) return <ChangePasswordPage temporary />;
 
   return (
-    <main className="mx-auto max-w-xl px-4 py-16">
-      <h1 className="text-3xl font-semibold">WorkCharter</h1>
-      <output className="mt-4 block text-gray-600">{statusMessage(health)}</output>
-    </main>
+    <Layout me={me.data} organisationName={setup.data.organisationName}>
+      <Routes>
+        <Route path="/" element={<HomePage me={me.data} />} />
+        {me.data.role === 'ADMIN' && <Route path="/people" element={<UsersPage me={me.data} />} />}
+        <Route path="/password" element={<ChangePasswordPage onChanged={() => navigate('/')} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Layout>
   );
 }
 
-function statusMessage({ data, isPending }: { data?: { status: string }; isPending: boolean }) {
-  if (isPending) return 'Checking the server…';
-  if (!data) return 'Cannot reach the server.';
-  return data.status === 'ok' ? 'The server is running.' : 'The database is not reachable.';
+function Notice({ children }: { children: string }) {
+  return (
+    <main className="mx-auto max-w-md px-4 py-12">
+      <output>{children}</output>
+    </main>
+  );
 }
