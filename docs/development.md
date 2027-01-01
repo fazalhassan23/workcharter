@@ -68,3 +68,12 @@ of each page in both themes. It needs Docker. The first time, fetch the browser 
 
 An automatic check finds only some accessibility problems, so also try new screens with the
 keyboard alone.
+
+## API description
+
+`docs/openapi.json` lists every endpoint and what it accepts. It is written from the server
+code, and `pnpm test:integration` fails when it is out of date. To rewrite it:
+
+```sh
+pnpm --filter @workcharter/api exec vitest run --config vitest.integration.config.ts openapi -u
+```
