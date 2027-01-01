@@ -12,3 +12,6 @@ generated/
 .vitest/
 apps/api/data/
 workcharter-*.tar.gz
+test-results/
+playwright-report/
+e2e/admin-session.json

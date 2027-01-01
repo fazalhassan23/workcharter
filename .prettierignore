@@ -4,3 +4,5 @@ generated
 pnpm-lock.yaml
 LICENSE
 .vitest
+test-results
+e2e/admin-session.json

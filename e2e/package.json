@@ -1,0 +1,16 @@
+{
+  "name": "@workcharter/e2e",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "~1.63.0",
+    "@testcontainers/postgresql": "^12.2.4"
+  }
+}
