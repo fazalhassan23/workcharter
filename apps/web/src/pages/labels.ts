@@ -1,12 +1,13 @@
-import type {
-  FieldType,
-  BuiltInType,
-  ItemType,
-  Priority,
-  ProjectRole,
-  StatusCategory,
-  Template,
-  Visibility,
+import {
+  type BuiltInType,
+  builtInTypeSchema,
+  type FieldType,
+  type ItemType,
+  type Priority,
+  type ProjectRole,
+  type StatusCategory,
+  type Template,
+  type Visibility,
 } from '@workcharter/shared';
 
 const BUILT_IN_NAMES: Record<BuiltInType, string> = {
@@ -17,8 +18,11 @@ const BUILT_IN_NAMES: Record<BuiltInType, string> = {
 };
 
 /** An added type is stored under the name to show. */
-export const typeName = (type: ItemType): string =>
-  (BUILT_IN_NAMES as Partial<Record<string, string>>)[type] ?? type;
+export function typeName(type: ItemType): string {
+  const builtIn = builtInTypeSchema.safeParse(type);
+  // looking the name up directly would find "constructor" and the like on any object
+  return builtIn.success ? BUILT_IN_NAMES[builtIn.data] : type;
+}
 
 export const PRIORITY_NAMES: Record<Priority, string> = {
   LOW: 'Low',
