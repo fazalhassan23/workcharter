@@ -19,7 +19,7 @@ export function FieldSettings({ project }: { project: Project }) {
   return (
     <section className="mt-10">
       <h2 className="text-lg font-medium">Custom fields</h2>
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {project.fields.map((field) => (
           <FieldRow key={field.id} projectKey={project.key} field={field} />
         ))}

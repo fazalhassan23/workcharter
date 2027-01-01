@@ -1,9 +1,10 @@
 import type { Sprint } from '@workcharter/shared';
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { useProject } from '../api/projects.js';
 import { useBurndown, useSprints, useVelocity } from '../api/sprints.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
+import { ProjectHeader } from './ProjectHeader.js';
 import { SelectField } from '../components/SelectField.js';
 import { BurndownChart, VelocityChart } from './charts.js';
 
@@ -21,23 +22,18 @@ export function ReportsPage() {
 
   return (
     <>
-      <p className="text-sm text-gray-600">
-        <Link to={`/projects/${key}`} className="rounded hover:underline">
-          {project.data.name}
-        </Link>
-      </p>
-      <h1 className="text-2xl font-semibold">Reports</h1>
+      <ProjectHeader project={project.data} page="Reports" />
 
       <h2 className="mt-6 mb-2 text-lg font-medium">Burndown</h2>
       {started.length === 0 ? (
-        <p className="text-gray-600">Start a sprint to see its burndown.</p>
+        <p className="text-muted">Start a sprint to see its burndown.</p>
       ) : (
         <Burndown projectKey={key} sprints={started} />
       )}
 
       <h2 className="mt-10 mb-2 text-lg font-medium">Velocity</h2>
       {velocity.data.length === 0 ? (
-        <p className="text-gray-600">Close a sprint to see velocity.</p>
+        <p className="text-muted">Close a sprint to see velocity.</p>
       ) : (
         <>
           <VelocityChart sprints={velocity.data} />
@@ -73,7 +69,7 @@ function Burndown({ projectKey, sprints }: { projectKey: string; sprints: Sprint
       </div>
       <ErrorMessage error={burndown.error} />
       {burndown.data && burndown.data.length === 0 && (
-        <p className="text-gray-600">Nothing to show before the sprint's first day.</p>
+        <p className="text-muted">Nothing to show before the sprint's first day.</p>
       )}
       {burndown.data && burndown.data.length > 0 && (
         <>

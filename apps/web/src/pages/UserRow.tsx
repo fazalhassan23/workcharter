@@ -31,9 +31,9 @@ export function UserRow({ user, isSelf, onPasswordIssued }: Props) {
         <div className="min-w-48 flex-1">
           <p className="font-medium">
             {user.name}
-            {!user.active && <span className="ml-2 text-sm text-gray-600">(deactivated)</span>}
+            {!user.active && <span className="ml-2 text-sm text-muted">(deactivated)</span>}
           </p>
-          <p className="text-sm break-all text-gray-600">{user.email}</p>
+          <p className="text-sm break-all text-muted">{user.email}</p>
         </div>
         <select
           aria-label={`Role of ${user.name}`}

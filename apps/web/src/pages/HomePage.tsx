@@ -16,7 +16,7 @@ export function HomePage({ me }: { me: User }) {
       <ErrorMessage error={spaces.error ?? projects.error} />
       {(spaces.isPending || projects.isPending) && <p className="mt-4">Loading…</p>}
       {spaces.data?.length === 0 && (
-        <p className="mt-4 text-gray-600">
+        <p className="mt-4 text-muted">
           {canCreate ? 'Create a space to start your first project.' : 'No projects yet.'}
         </p>
       )}
@@ -24,7 +24,7 @@ export function HomePage({ me }: { me: User }) {
       {spaces.data?.map((space) => (
         <section key={space.id} className="mt-6">
           <h2 className="text-lg font-medium">{space.name}</h2>
-          <ul className="mt-2 divide-y divide-gray-200">
+          <ul className="mt-2 divide-y divide-line">
             {projects.data
               ?.filter((project) => project.space.id === space.id)
               .map((project) => (
@@ -32,7 +32,7 @@ export function HomePage({ me }: { me: User }) {
                   <Link to={`/projects/${project.key}`} className="rounded hover:underline">
                     {project.name}
                   </Link>
-                  <span className="ml-2 text-sm text-gray-600">{project.key}</span>
+                  <span className="ml-2 text-sm text-muted">{project.key}</span>
                 </li>
               ))}
           </ul>

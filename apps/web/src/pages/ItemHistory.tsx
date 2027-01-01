@@ -15,7 +15,7 @@ export function ItemHistory({ itemKey }: { itemKey: string }) {
           .map((event) => (
             <li key={event.id}>
               {event.actor} {describe(event.field, event.oldValue, event.newValue)}
-              <time dateTime={event.createdAt} className="ml-2 text-gray-600">
+              <time dateTime={event.createdAt} className="ml-2 text-muted">
                 {new Date(event.createdAt).toLocaleString()}
               </time>
             </li>

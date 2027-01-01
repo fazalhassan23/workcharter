@@ -168,7 +168,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
               </label>
             ))}
           </div>
-          {errors.assigneeIds && <p className="text-sm text-red-700">{errors.assigneeIds}</p>}
+          {errors.assigneeIds && <p className="text-sm text-danger">{errors.assigneeIds}</p>}
         </fieldset>
         <div>
           <label htmlFor={descriptionId} className="mb-1 block font-medium">

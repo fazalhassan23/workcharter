@@ -73,18 +73,18 @@ export function SearchBar() {
             <li key={item.key}>
               <Link
                 to={`/items/${item.key}`}
-                className="block rounded px-2 py-1 hover:bg-gray-100"
+                className="block rounded px-2 py-1 hover:bg-hover"
                 onClick={close}
               >
                 {item.title}
-                <span className="block text-sm text-gray-600">
+                <span className="block text-sm text-muted">
                   {item.key} · {item.projectName}
                 </span>
               </Link>
             </li>
           ))}
         </ul>
-        <output className="block text-sm text-gray-600">
+        <output className="block text-sm text-muted">
           {query.trim().length >= 2 && results.data?.length === 0 && 'Nothing found.'}
         </output>
       </dialog>

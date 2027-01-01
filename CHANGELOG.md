@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A sidebar with every space and project, and tabs across the pages of a project.
+- Dark mode, following the device or chosen under "Theme" in the sidebar.
+- Long lists, boards and item histories load a part at a time.
+
 ## 0.1.0-beta.1
 
 The first version to try. It is a beta: keep backups, and do not expect every upgrade to

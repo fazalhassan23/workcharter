@@ -14,7 +14,7 @@ export function Comments({ itemKey }: { itemKey: string }) {
     <section className="mt-8">
       <h2 className="text-lg font-medium">Comments</h2>
       <ErrorMessage error={comments.error} />
-      <ol className="divide-y divide-gray-200">
+      <ol className="divide-y divide-line">
         {comments.data?.map((comment) => (
           <CommentRow key={comment.id} itemKey={itemKey} comment={comment} />
         ))}
@@ -40,8 +40,8 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
 
   return (
     <li className="py-3">
-      <p className="text-sm text-gray-600">
-        <span className="font-medium text-gray-900">{comment.author.name}</span>{' '}
+      <p className="text-sm text-muted">
+        <span className="font-medium text-ink">{comment.author.name}</span>{' '}
         <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time>
         {comment.editedAt && ' (edited)'}
       </p>

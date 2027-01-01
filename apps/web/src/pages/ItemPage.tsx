@@ -53,7 +53,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
 
   return (
     <>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted">
         <Link to={`/projects/${project.key}`} className="rounded hover:underline">
           {project.name}
         </Link>
@@ -70,7 +70,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         {item.key} {item.title}
       </h1>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-gray-600">Reported by {item.reporter.name}</p>
+        <p className="text-sm text-muted">Reported by {item.reporter.name}</p>
         <WatchButton itemKey={item.key} />
       </div>
 
@@ -93,7 +93,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         updateItem={updateItem}
         onSaved={refill}
       />
-      <output className="mt-2 block text-sm text-green-800">
+      <output className="mt-2 block text-sm text-success">
         {updateItem.isSuccess && 'Saved.'}
       </output>
 
@@ -101,7 +101,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         <section className="mt-8">
           <h2 className="text-lg font-medium">{childName}</h2>
           {item.children.total > 0 && (
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-muted">
               {item.children.done} of {item.children.total} done
             </p>
           )}

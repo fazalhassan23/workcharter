@@ -6,8 +6,8 @@ const LEFT = 36;
 const BOTTOM = 24;
 const TOP = 8;
 // the first two colours of a palette checked for colour-blind readers
-const BLUE = '#257de0';
-const ORANGE = '#f47230';
+const BLUE = 'var(--series-1)';
+const ORANGE = 'var(--series-2)';
 
 /** Rounds the top of the axis up to a number that reads well in quarters. */
 function axisTop(largest: number): number {
@@ -22,8 +22,8 @@ function Grid({ top }: { top: number }) {
     const value = (top / 4) * quarter;
     return (
       <g key={quarter}>
-        <line x1={LEFT} x2={WIDTH} y1={y(value, top)} y2={y(value, top)} stroke="#e5e7eb" />
-        <text x={LEFT - 6} y={y(value, top) + 4} textAnchor="end" className="fill-gray-600 text-xs">
+        <line x1={LEFT} x2={WIDTH} y1={y(value, top)} y2={y(value, top)} stroke="var(--line)" />
+        <text x={LEFT - 6} y={y(value, top) + 4} textAnchor="end" className="fill-muted text-xs">
           {value}
         </text>
       </g>
@@ -74,11 +74,11 @@ export function BurndownChart({ days }: { days: BurndownDay[] }) {
             </rect>
           </g>
         ))}
-        <text x={LEFT} y={HEIGHT - 6} className="fill-gray-600 text-xs">
+        <text x={LEFT} y={HEIGHT - 6} className="fill-muted text-xs">
           {days[0]?.date}
         </text>
         {days.length > 1 && (
-          <text x={WIDTH} y={HEIGHT - 6} textAnchor="end" className="fill-gray-600 text-xs">
+          <text x={WIDTH} y={HEIGHT - 6} textAnchor="end" className="fill-muted text-xs">
             {days.at(-1)?.date}
           </text>
         )}
@@ -124,7 +124,7 @@ export function VelocityChart({ sprints }: { sprints: Sprint[] }) {
                   <title>{`${sprint.name}: ${bar.value} points ${bar.name}`}</title>
                 </rect>
               ))}
-              <text x={middle} y={HEIGHT - 6} textAnchor="middle" className="fill-gray-600 text-xs">
+              <text x={middle} y={HEIGHT - 6} textAnchor="middle" className="fill-muted text-xs">
                 {sprint.name.length > 12 ? `${sprint.name.slice(0, 11)}…` : sprint.name}
               </text>
             </g>

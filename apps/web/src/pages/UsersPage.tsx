@@ -18,7 +18,7 @@ export function UsersPage({ me }: { me: User }) {
 
       <output className="block">
         {issued && (
-          <p className="mt-4 rounded-md border border-green-700 bg-green-50 px-3 py-2">
+          <p className="mt-4 rounded-md border border-success bg-surface px-3 py-2">
             Temporary password for {issued.user.email}:{' '}
             <code className="font-semibold">{issued.temporaryPassword}</code>
             <br />
@@ -30,7 +30,7 @@ export function UsersPage({ me }: { me: User }) {
       <h2 className="mt-8 text-lg font-medium">Accounts</h2>
       <ErrorMessage error={users.error} />
       {users.isPending && <p>Loading…</p>}
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {users.data?.map((user) => (
           <UserRow
             key={user.id}

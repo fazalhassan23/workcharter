@@ -1,8 +1,12 @@
 export const input =
-  'w-full rounded-md border border-gray-400 bg-white px-3 py-2 aria-invalid:border-red-700';
+  'w-full rounded-lg border border-line-strong bg-surface px-3 py-2 aria-invalid:border-danger';
 
 export const button =
-  'rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800 disabled:opacity-60';
+  'rounded-lg bg-accent px-4 py-2 font-medium text-on-accent hover:bg-accent-hover disabled:opacity-60';
 
 export const secondaryButton =
-  'rounded-md border border-gray-400 px-3 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-60';
+  'rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-sm hover:bg-hover disabled:opacity-60';
+
+/** A link that looks like a tab, marked when it is the current page. */
+export const tab =
+  'rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-hover hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-ink';

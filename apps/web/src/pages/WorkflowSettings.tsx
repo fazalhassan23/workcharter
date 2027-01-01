@@ -60,20 +60,20 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
         />
         Only allow the moves listed here
       </label>
-      <p className="text-sm text-gray-600">
+      <p className="text-sm text-muted">
         {restrictMoves
           ? 'Items can change status only along these moves.'
           : 'Items can move freely. List a move to require something before it.'}
       </p>
       <ErrorMessage error={save.error} />
 
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {transitions.map((rule) => (
           <li key={`${rule.fromId} ${rule.toId}`} className="flex items-center gap-3 py-2">
             <span className="flex-1">
               {describe(rule)}
               {rule.required.length > 0 && (
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-muted">
                   {' '}
                   needs {rule.required.map((need) => needNames.get(need)).join(', ')}
                 </span>
