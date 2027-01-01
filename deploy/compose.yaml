@@ -6,6 +6,8 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+      args:
+        VERSION: ${WORKCHARTER_VERSION:-0.1.0-beta.1}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://workcharter:${POSTGRES_PASSWORD}@db:5432/workcharter
