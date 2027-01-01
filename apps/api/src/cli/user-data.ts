@@ -1,5 +1,7 @@
+import { hashPassword, temporaryPassword } from '../auth/password.js';
 import type { DatabaseService } from '../database/database.service.js';
 
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const normalised = (email: string) => email.trim().toLowerCase();
 
 /** Everything held about one person, or null when nobody has this address. */
@@ -60,11 +62,9 @@ export async function eraseUser(database: DatabaseService, email: string): Promi
         OR: [{ oldValue: { contains: user.name } }, { newValue: { contains: user.name } }],
       },
     });
-    const rename = (value: string | null) =>
-      value
-        ?.split(', ')
-        .map((name) => (name === user.name ? placeholder : name))
-        .join(', ') ?? null;
+    // a whole name in the list, which may itself contain a comma
+    const listed = new RegExp(`(?<=^|, )${escaped(user.name)}(?=, |$)`, 'g');
+    const rename = (value: string | null) => value?.replace(listed, () => placeholder) ?? null;
     for (const { id, oldValue, newValue } of events) {
       await transaction.itemEvent.update({
         where: { id },
@@ -77,7 +77,8 @@ export async function eraseUser(database: DatabaseService, email: string): Promi
       data: {
         name: placeholder,
         email: `removed-${user.id}@removed.invalid`,
-        passwordHash: '',
+        // sign-in has to be able to check it, and nobody knows what it is a hash of
+        passwordHash: await hashPassword(temporaryPassword()),
         active: false,
         role: 'MEMBER',
         sessions: { deleteMany: {} },
