@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { useNotifications } from '../api/notifications.js';
 import { useSignOut } from '../api/session.js';
+import { SearchBar } from './SearchBar.js';
 import { secondaryButton } from './styles.js';
 
 interface Props {
@@ -26,6 +27,7 @@ export function Layout({ me, organisationName, children }: Props) {
           className="mx-auto flex max-w-4xl flex-wrap items-center gap-4 px-4 py-3"
         >
           <span className="mr-auto font-semibold">{organisationName}</span>
+          <SearchBar />
           <NavLink to="/" className={link}>
             Home
           </NavLink>

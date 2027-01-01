@@ -11,6 +11,7 @@ import { ItemsModule } from './items/items.module.js';
 import { LiveModule } from './live/live.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
+import { SearchModule } from './search/search.module.js';
 import { SetupModule } from './setup/setup.module.js';
 import { SpacesModule } from './spaces/spaces.module.js';
 import { SprintsModule } from './sprints/sprints.module.js';
@@ -36,6 +37,7 @@ import { WorkflowsModule } from './workflows/workflows.module.js';
     CommentsModule,
     AttachmentsModule,
     NotificationsModule,
+    SearchModule,
     LiveModule,
     SystemModule,
     ServeStaticModule.forRootAsync({

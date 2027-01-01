@@ -205,6 +205,9 @@ model Item {
   notifications      Notification[]
 
   @@index([sprintId])
+  // let search match any part of a word without reading every row
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin)
   @@unique([projectId, number])
   @@index([parentId])
   @@map("items")
@@ -325,6 +328,7 @@ model Comment {
   author    User      @relation(fields: [authorId], references: [id])
 
   @@index([itemId])
+  @@index([body(ops: raw("gin_trgm_ops"))], type: Gin)
   @@map("comments")
 }
 

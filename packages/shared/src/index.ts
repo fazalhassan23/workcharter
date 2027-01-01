@@ -9,3 +9,4 @@ export * from './views.js';
 export * from './sprints.js';
 export * from './comments.js';
 export * from './notifications.js';
+export * from './search.js';
