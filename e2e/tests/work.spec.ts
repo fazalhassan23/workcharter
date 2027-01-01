@@ -4,7 +4,7 @@ import { createProject } from './data.js';
 async function add(page: Page, title: string) {
   await page.getByRole('textbox', { name: 'New item title' }).fill(title);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('link', { name: title })).toBeVisible();
+  await expect(page.getByRole('link', { name: title, exact: true })).toBeVisible();
 }
 
 const titles = (page: Page) => page.locator('main li a');
@@ -19,7 +19,7 @@ test('adds, edits in the panel, comments and finds an item', async ({ page }) =>
   await page.goto('/projects/FLOW');
   await add(page, 'Write the welcome page');
 
-  await page.getByRole('link', { name: 'Write the welcome page' }).click();
+  await page.getByRole('link', { name: 'Write the welcome page', exact: true }).click();
   const panel = page.getByRole('dialog', { name: 'Item' });
   await panel.getByLabel('Description').fill('Keep it short');
   await panel.getByRole('button', { name: 'Save' }).click();
