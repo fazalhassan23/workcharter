@@ -13,7 +13,7 @@
     "dev": "pnpm build:shared && pnpm --parallel --filter './apps/*' dev",
     "build": "pnpm -r build",
     "build:shared": "pnpm --filter @workcharter/shared build",
-    "lint": "pnpm build:shared && oxlint --type-aware --deny-warnings",
+    "lint": "pnpm build:shared && pnpm --filter @workcharter/api generate && oxlint --type-aware --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
