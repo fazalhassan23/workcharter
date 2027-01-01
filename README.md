@@ -3,8 +3,8 @@
 Self-hosted project management that aims to combine the structure of Jira with the
 ease of ClickUp. Free and open source.
 
-**Status:** early development. You can install it, set it up and manage accounts. There
-are no projects or tasks yet.
+**Status:** early development. You can install it, manage accounts, and organise work
+into spaces, projects and items. Boards, sprints and reports are still to come.
 
 ## Run it
 
@@ -27,6 +27,22 @@ docker compose -f deploy/compose.yaml logs app | grep "Setup code"
 
 The account you create there is an admin. Add everyone else under **People**. There is
 no public sign-up.
+
+## Organise work
+
+A **space** holds the projects of a department, team or product. A **project** has a short
+key, starts from a Simple, Kanban or Scrum template, and holds **items**: epics, stories,
+tasks and bugs. Epics group the others, and those can have one level of sub-items.
+Deleted items can be restored for 30 days.
+
+| Account | Can                                                                     |
+| ------- | ----------------------------------------------------------------------- |
+| Admin   | See and change everything                                               |
+| Member  | Create spaces and projects, and work in any project that is not private |
+| Guest   | Only look at the projects they were added to                            |
+
+Whoever creates a project leads it. Leads and admins change its settings and members.
+A private project is visible to its members and admins only.
 
 The health check is at `/api/v1/health`.
 

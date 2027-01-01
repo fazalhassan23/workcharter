@@ -1,10 +1,56 @@
 import type { User } from '@workcharter/shared';
+import { Link } from 'react-router';
+import { useProjects, useSpaces } from '../api/projects.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { NewProjectForm } from './NewProjectForm.js';
+import { NewSpaceForm } from './NewSpaceForm.js';
 
 export function HomePage({ me }: { me: User }) {
+  const spaces = useSpaces();
+  const projects = useProjects();
+  const canCreate = me.role !== 'GUEST';
+
   return (
     <>
       <h1 className="text-2xl font-semibold">Welcome, {me.name}</h1>
-      <p className="mt-2 text-gray-600">Projects are not available yet.</p>
+      <ErrorMessage error={spaces.error ?? projects.error} />
+      {(spaces.isPending || projects.isPending) && <p className="mt-4">Loading…</p>}
+      {spaces.data?.length === 0 && (
+        <p className="mt-4 text-gray-600">
+          {canCreate ? 'Create a space to start your first project.' : 'No projects yet.'}
+        </p>
+      )}
+
+      {spaces.data?.map((space) => (
+        <section key={space.id} className="mt-6">
+          <h2 className="text-lg font-medium">{space.name}</h2>
+          <ul className="mt-2 divide-y divide-gray-200">
+            {projects.data
+              ?.filter((project) => project.space.id === space.id)
+              .map((project) => (
+                <li key={project.key} className="py-2">
+                  <Link to={`/projects/${project.key}`} className="rounded hover:underline">
+                    {project.name}
+                  </Link>
+                  <span className="ml-2 text-sm text-gray-600">{project.key}</span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))}
+
+      {canCreate && (
+        <>
+          {spaces.data && spaces.data.length > 0 && (
+            <>
+              <h2 className="mt-10 mb-3 text-lg font-medium">New project</h2>
+              <NewProjectForm spaces={spaces.data} />
+            </>
+          )}
+          <h2 className="mt-10 mb-3 text-lg font-medium">New space</h2>
+          <NewSpaceForm />
+        </>
+      )}
     </>
   );
 }

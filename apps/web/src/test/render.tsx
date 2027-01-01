@@ -1,0 +1,56 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import type { User } from '@workcharter/shared';
+import { MemoryRouter } from 'react-router';
+import { vi } from 'vitest';
+import { App } from '../App.js';
+
+export const admin: User = {
+  id: '1',
+  name: 'Ada',
+  email: 'ada@example.com',
+  role: 'ADMIN',
+  active: true,
+  mustChangePassword: false,
+};
+
+interface Server {
+  setupRequired?: boolean;
+  me?: User;
+  /** Bodies to answer with, by path below `/api/v1`. */
+  data?: Record<string, unknown>;
+}
+
+/** Renders the app against a stand-in for the API. */
+export function renderApp({ setupRequired = false, me, data = {} }: Server, path = '/') {
+  const answers: Record<string, unknown> = {
+    '/setup/status': { required: setupRequired, organisationName: 'Acme' },
+    '/users': [admin],
+    '/spaces': [],
+    '/projects': [],
+    ...data,
+  };
+  const answer = (url: string) => {
+    const route = url.replace('/api/v1', '');
+    if (route === '/auth/logout') return new Response(null, { status: 204 });
+    if (route in answers) return Response.json(answers[route]);
+    if (route === '/auth/me' && me) return Response.json(me);
+    return Response.json({ message: 'Sign in' }, { status: 401 });
+  };
+  const fetch = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>((url) =>
+    Promise.resolve(answer(url)),
+  );
+  vi.stubGlobal('fetch', fetch);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  return fetch;
+}
+
+export const heading = (name: string) => screen.findByRole('heading', { level: 1, name });

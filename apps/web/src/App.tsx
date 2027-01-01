@@ -3,6 +3,9 @@ import { useMe, useSetupStatus } from './api/session.js';
 import { Layout } from './components/Layout.js';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.js';
 import { HomePage } from './pages/HomePage.js';
+import { ItemPage } from './pages/ItemPage.js';
+import { ProjectPage } from './pages/ProjectPage.js';
+import { ProjectSettingsPage } from './pages/ProjectSettingsPage.js';
 import { SetupPage } from './pages/SetupPage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import { UsersPage } from './pages/UsersPage.js';
@@ -23,6 +26,9 @@ export function App() {
     <Layout me={me.data} organisationName={setup.data.organisationName}>
       <Routes>
         <Route path="/" element={<HomePage me={me.data} />} />
+        <Route path="/projects/:key" element={<ProjectPage />} />
+        <Route path="/projects/:key/settings" element={<ProjectSettingsPage />} />
+        <Route path="/items/:itemKey" element={<ItemPage />} />
         {me.data.role === 'ADMIN' && <Route path="/people" element={<UsersPage me={me.data} />} />}
         <Route path="/password" element={<ChangePasswordPage onChanged={() => navigate('/')} />} />
         <Route path="*" element={<Navigate to="/" replace />} />

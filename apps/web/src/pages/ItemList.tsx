@@ -1,0 +1,61 @@
+import type { ItemSummary, Project } from '@workcharter/shared';
+import { Link } from 'react-router';
+import { useUpdateItem } from '../api/items.js';
+import { ErrorMessage } from '../components/ErrorMessage.js';
+import { input } from '../components/styles.js';
+import { TYPE_NAMES } from './labels.js';
+
+export function ItemList({ items, project }: { items: ItemSummary[]; project: Project }) {
+  return (
+    <ul className="divide-y divide-gray-200">
+      {items.map((item) => (
+        <ItemRow key={item.key} item={item} project={project} />
+      ))}
+    </ul>
+  );
+}
+
+function ItemRow({ item, project }: { item: ItemSummary; project: Project }) {
+  const updateItem = useUpdateItem();
+  const { done, total } = item.children;
+
+  return (
+    <li className="py-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-48 flex-1">
+          <Link to={`/items/${item.key}`} className="rounded font-medium hover:underline">
+            {item.title}
+          </Link>
+          <p className="text-sm text-gray-600">
+            {[
+              item.key,
+              TYPE_NAMES[item.type],
+              item.parent?.type === 'EPIC' && item.parent.title,
+              total > 0 && `${done} of ${total} done`,
+              item.dueDate && `due ${item.dueDate}`,
+              item.assignees.map(({ name }) => name).join(', '),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+        <select
+          aria-label={`Status of ${item.key}`}
+          className={`${input} w-auto!`}
+          value={item.statusId}
+          disabled={!project.canEdit}
+          onChange={(event) =>
+            updateItem.mutate({ key: item.key, changes: { statusId: event.target.value } })
+          }
+        >
+          {project.statuses.map((status) => (
+            <option key={status.id} value={status.id}>
+              {status.name}
+            </option>
+          ))}
+        </select>
+      </div>
+      <ErrorMessage error={updateItem.error} />
+    </li>
+  );
+}

@@ -23,6 +23,10 @@ model User {
   mustChangePassword Boolean   @default(false) @map("must_change_password")
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
   sessions           Session[]
+  memberships        ProjectMember[]
+  reportedItems      Item[]
+  assignments        ItemAssignee[]
+  itemEvents         ItemEvent[]
 
   @@map("users")
 }
@@ -43,4 +47,148 @@ model Settings {
   organisationName String @map("organisation_name")
 
   @@map("settings")
+}
+
+enum Template {
+  SIMPLE
+  KANBAN
+  SCRUM
+}
+
+enum Visibility {
+  ORGANISATION
+  PRIVATE
+}
+
+enum ProjectRole {
+  LEAD
+  MEMBER
+}
+
+enum StatusCategory {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum ItemType {
+  EPIC
+  STORY
+  TASK
+  BUG
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Space {
+  id       String    @id @default(uuid()) @db.Uuid
+  name     String    @unique
+  projects Project[]
+
+  @@map("spaces")
+}
+
+model Project {
+  id             String          @id @default(uuid()) @db.Uuid
+  spaceId        String          @map("space_id") @db.Uuid
+  key            String          @unique
+  name           String
+  template       Template
+  visibility     Visibility
+  /** Only ever counts up, so an item key is never given out twice. */
+  nextItemNumber Int             @default(1) @map("next_item_number")
+  space          Space           @relation(fields: [spaceId], references: [id])
+  members        ProjectMember[]
+  statuses       Status[]
+  items          Item[]
+
+  @@index([spaceId])
+  @@map("projects")
+}
+
+model ProjectMember {
+  projectId String      @map("project_id") @db.Uuid
+  userId    String      @map("user_id") @db.Uuid
+  role      ProjectRole
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+model Status {
+  id        String         @id @default(uuid()) @db.Uuid
+  projectId String         @map("project_id") @db.Uuid
+  name      String
+  category  StatusCategory
+  position  Int
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  items     Item[]
+
+  @@unique([projectId, name])
+  @@map("statuses")
+}
+
+model Item {
+  id                 String         @id @default(uuid()) @db.Uuid
+  projectId          String         @map("project_id") @db.Uuid
+  number             Int
+  type               ItemType
+  parentId           String?        @map("parent_id") @db.Uuid
+  statusId           String         @map("status_id") @db.Uuid
+  reporterId         String         @map("reporter_id") @db.Uuid
+  title              String
+  description        String         @default("")
+  descriptionVersion Int            @default(1) @map("description_version")
+  priority           Priority       @default(MEDIUM)
+  startDate          DateTime?      @map("start_date") @db.Date
+  dueDate            DateTime?      @map("due_date") @db.Date
+  labels             String[]
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  deletedAt          DateTime?      @map("deleted_at") @db.Timestamptz
+  project            Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent             Item?          @relation("children", fields: [parentId], references: [id])
+  children           Item[]         @relation("children")
+  status             Status         @relation(fields: [statusId], references: [id])
+  reporter           User           @relation(fields: [reporterId], references: [id])
+  assignees          ItemAssignee[]
+  events             ItemEvent[]
+
+  @@unique([projectId, number])
+  @@index([parentId])
+  @@map("items")
+}
+
+model ItemAssignee {
+  itemId String @map("item_id") @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  item   Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+  @@index([userId])
+  @@map("item_assignees")
+}
+
+/** What changed on an item, by whom and when. */
+model ItemEvent {
+  id        BigInt   @id @default(autoincrement())
+  itemId    String   @map("item_id") @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  field     String
+  oldValue  String?  @map("old_value")
+  newValue  String?  @map("new_value")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  actor     User     @relation(fields: [actorId], references: [id])
+
+  @@index([itemId])
+  @@map("item_events")
 }

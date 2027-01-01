@@ -22,6 +22,12 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   database keeps only a digest of each token. Passwords are hashed with Argon2id.
 - Every route needs a session unless it is marked `@Public()`. `@AdminOnly()` routes
   answer 404 to everyone else.
+- A project a person may not see answers 404. One they may see but not change answers 403.
+- Item numbers come from a counter on the project row, and changes to a project's items
+  lock that row. Keys are never reused, and the history records the values really replaced.
+- Every change to an item is kept in `item_events`, which later reports are built from.
+- An update carries only the fields that changed, so people editing different fields do
+  not undo each other. A stale edit of a description is refused with 409.
 - The API reads JSON bodies only, so another site cannot submit a form to it.
 - Rate limits are kept in memory, which is enough for a single application container.
 - Background jobs will use pg-boss and live updates Socket.IO, so no Redis or message
