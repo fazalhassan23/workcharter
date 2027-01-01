@@ -46,6 +46,8 @@ as views. Changes by other people appear without reloading.
   each for the same with a keyboard.
 - **+ Add item** at the foot of a column or status group adds a task right there.
 - The app follows the device's light or dark setting, or choose one under **Theme**.
+- **Ctrl+K** (⌘K) finds items and runs commands, such as opening a project's board or
+  switching theme.
 
 Plan work under **Backlog and sprints**: order the backlog, fill a sprint, start it, and
 close it when the time is up. **Reports** shows the burndown of a sprint and the velocity
