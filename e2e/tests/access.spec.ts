@@ -44,3 +44,12 @@ test('hides private projects and gives guests nothing to change', async ({ brows
   await expect(guest.getByRole('button', { name: /^Rename/ })).toHaveCount(0);
   await guest.close();
 });
+
+test('lets an admin download all data', async ({ page }) => {
+  await page.goto('/people');
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('link', { name: 'Download all data' }).click();
+
+  expect((await download).suggestedFilename()).toBe('workcharter.json');
+});
