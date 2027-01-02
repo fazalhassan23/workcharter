@@ -17,6 +17,12 @@ Set these in `deploy/.env`, then run `docker compose -f deploy/compose.yaml up -
 | `WORKCHARTER_MAIL_FROM`           | `workcharter@localhost` | Sender of those emails                         |
 | `WORKCHARTER_PUBLIC_URL`          | unset                   | Address of the site, for links in those emails |
 
+## Request limits
+
+Each account may make 600 requests a minute to any one kind of address in the API, and one
+network address 8000, so that an office behind one address is not held back. Sign-in and
+setup allow 10 tries a minute from an address.
+
 ## A person's data
 
 To hand someone a copy of what is held about them, as JSON:
