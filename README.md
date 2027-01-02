@@ -14,7 +14,7 @@ You need Docker with the Compose plugin.
 ```sh
 git clone https://github.com/fazalhassan23/workcharter.git
 cd workcharter
-cp .env.example deploy/.env    # then set POSTGRES_PASSWORD
+cp .env.example deploy/.env    # then set POSTGRES_PASSWORD, see the note in the file
 docker compose -f deploy/compose.yaml up -d
 ```
 

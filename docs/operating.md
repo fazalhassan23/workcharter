@@ -9,7 +9,7 @@ Set these in `deploy/.env`, then run `docker compose -f deploy/compose.yaml up -
 
 | Setting                           | Default                 | What it does                                   |
 | --------------------------------- | ----------------------- | ---------------------------------------------- |
-| `POSTGRES_PASSWORD`               | required                | Password of the bundled database               |
+| `POSTGRES_PASSWORD`               | required                | Database password, letters and numbers only    |
 | `WORKCHARTER_PORT`                | `8080`                  | Port the site is served on                     |
 | `WORKCHARTER_TRUST_PROXY`         | `false`                 | Set to `true` only behind a reverse proxy      |
 | `WORKCHARTER_ATTACHMENT_LIMIT_MB` | `25`                    | Largest file that can be attached              |
