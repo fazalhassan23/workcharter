@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { post } from './data.js';
+import { createProject, post } from './data.js';
 
 test.use({ viewport: { width: 375, height: 740 } });
 
@@ -31,4 +31,17 @@ test('never makes a phone scroll sideways', async ({ page }) => {
     );
     expect.soft(overflow, path).toBe(0);
   }
+});
+
+test('fits a sprint with a long name on a phone', async ({ page }) => {
+  await createProject(page.request, { key: 'PHN', name: 'Phone', visibility: 'ORGANISATION' });
+  await post(page.request, '/projects/PHN/items', { title: 'Something to plan' });
+  await post(page.request, '/projects/PHN/sprints', { name: 'Abcdefghij'.repeat(5) });
+
+  await page.goto('/projects/PHN/sprints');
+  await expect(page.getByRole('combobox', { name: 'Sprint of PHN-1' })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });
