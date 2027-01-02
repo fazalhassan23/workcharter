@@ -26,18 +26,19 @@ import { ImportExport } from './ImportExport.js';
 import { PROJECT_ROLE_NAMES, VISIBILITY_NAMES } from './labels.js';
 import { StatusSettings } from './StatusSettings.js';
 import { WorkflowSettings } from './WorkflowSettings.js';
+import { t } from '../i18n.js';
 
 export function ProjectSettingsPage() {
   const { key = '' } = useParams();
   const project = useProject(key);
 
   if (project.error) return <ErrorMessage error={project.error} />;
-  if (!project.data) return <p>Loading…</p>;
-  if (!project.data.canManage) return <p>Only a project lead or an admin can change these.</p>;
+  if (!project.data) return <p>{t('common.loading')}</p>;
+  if (!project.data.canManage) return <p>{t('project.leadOnly')}</p>;
 
   return (
     <>
-      <ProjectHeader project={project.data} page="Project settings" />
+      <ProjectHeader project={project.data} page={t('common.projectSettings')} />
       <Details project={project.data} />
       <StatusSettings project={project.data} />
       <WorkflowSettings project={project.data} />
@@ -61,8 +62,17 @@ function Details({ project }: { project: Project }) {
   return (
     <form className="mt-6 max-w-md space-y-4" onSubmit={submit} noValidate>
       <ErrorMessage error={update.error} />
-      <Field label="Project name" name="name" defaultValue={project.name} error={errors.name} />
-      <SelectField label="Who can see it" name="visibility" defaultValue={project.visibility}>
+      <Field
+        label={t('project.name')}
+        name="name"
+        defaultValue={project.name}
+        error={errors.name}
+      />
+      <SelectField
+        label={t('project.visibility')}
+        name="visibility"
+        defaultValue={project.visibility}
+      >
         {visibilitySchema.options.map((visibility) => (
           <option key={visibility} value={visibility}>
             {VISIBILITY_NAMES[visibility]}
@@ -70,9 +80,11 @@ function Details({ project }: { project: Project }) {
         ))}
       </SelectField>
       <button type="submit" className={button} disabled={update.isPending}>
-        Save
+        {t('common.save')}
       </button>
-      <output className="block text-sm text-success">{update.isSuccess && 'Saved.'}</output>
+      <output className="block text-sm text-success">
+        {update.isSuccess && t('common.saved')}
+      </output>
     </form>
   );
 }
@@ -97,7 +109,7 @@ function Members({ projectKey }: { projectKey: string }) {
       <li key={id} className="flex flex-wrap items-center gap-3 py-2">
         <span className="min-w-48 flex-1">{name}</span>
         <select
-          aria-label={`Project role of ${name}`}
+          aria-label={t('members.roleOf', { name })}
           className={`${input} w-auto!`}
           value={projectRole}
           onChange={(event) =>
@@ -111,7 +123,8 @@ function Members({ projectKey }: { projectKey: string }) {
           ))}
         </select>
         <button type="button" className={secondaryButton} onClick={() => removeMember.mutate(id)}>
-          Remove<span className="sr-only"> {name}</span>
+          {t('common.remove')}
+          <span className="sr-only"> {name}</span>
         </button>
       </li>
     );
@@ -119,7 +132,7 @@ function Members({ projectKey }: { projectKey: string }) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-medium">Members</h2>
+      <h2 className="text-lg font-medium">{t('members.heading')}</h2>
       <ErrorMessage
         error={members.error ?? candidates.error ?? setMember.error ?? removeMember.error}
       />
@@ -127,7 +140,7 @@ function Members({ projectKey }: { projectKey: string }) {
       {others && others.length > 0 && (
         <form className="mt-4 flex max-w-md items-end gap-2" onSubmit={add}>
           <div className="flex-1">
-            <SelectField label="Add a member" name="userId">
+            <SelectField label={t('members.add')} name="userId">
               {others.map((person) => (
                 <option key={person.id} value={person.id}>
                   {person.name}
@@ -136,7 +149,7 @@ function Members({ projectKey }: { projectKey: string }) {
             </SelectField>
           </div>
           <button type="submit" className={button} disabled={setMember.isPending}>
-            Add
+            {t('common.add')}
           </button>
         </form>
       )}

@@ -9,12 +9,13 @@ import {
   type Template,
   type Visibility,
 } from '@workcharter/shared';
+import { t } from '../i18n.js';
 
 const BUILT_IN_NAMES: Record<BuiltInType, string> = {
-  EPIC: 'Epic',
-  STORY: 'Story',
-  TASK: 'Task',
-  BUG: 'Bug',
+  EPIC: t('builtInType.EPIC'),
+  STORY: t('builtInType.STORY'),
+  TASK: t('builtInType.TASK'),
+  BUG: t('builtInType.BUG'),
 };
 
 /** An added type is stored under the name to show. */
@@ -25,43 +26,43 @@ export function typeName(type: ItemType): string {
 }
 
 export const PRIORITY_NAMES: Record<Priority, string> = {
-  LOW: 'Low',
-  MEDIUM: 'Medium',
-  HIGH: 'High',
-  URGENT: 'Urgent',
+  LOW: t('priority.LOW'),
+  MEDIUM: t('priority.MEDIUM'),
+  HIGH: t('priority.HIGH'),
+  URGENT: t('priority.URGENT'),
 };
 
 export const TEMPLATE_NAMES: Record<Template, string> = {
-  SIMPLE: 'Simple',
-  KANBAN: 'Kanban',
-  SCRUM: 'Scrum',
+  SIMPLE: t('template.SIMPLE'),
+  KANBAN: t('template.KANBAN'),
+  SCRUM: t('template.SCRUM'),
 };
 
 export const VISIBILITY_NAMES: Record<Visibility, string> = {
-  ORGANISATION: 'Everyone in the organisation',
-  PRIVATE: 'Only its members',
+  ORGANISATION: t('visibility.ORGANISATION'),
+  PRIVATE: t('visibility.PRIVATE'),
 };
 
 export const PROJECT_ROLE_NAMES: Record<ProjectRole, string> = {
-  LEAD: 'Lead',
-  MEMBER: 'Member',
+  LEAD: t('projectRole.LEAD'),
+  MEMBER: t('projectRole.MEMBER'),
 };
 
 export const CATEGORY_NAMES: Record<StatusCategory, string> = {
-  TODO: 'To do',
-  IN_PROGRESS: 'In progress',
-  DONE: 'Done',
+  TODO: t('category.TODO'),
+  IN_PROGRESS: t('category.IN_PROGRESS'),
+  DONE: t('category.DONE'),
 };
 
 export const FIELD_TYPE_NAMES: Record<FieldType, string> = {
-  TEXT: 'Text',
-  NUMBER: 'Number',
-  DATE: 'Date',
-  SELECT: 'Single choice',
-  MULTI_SELECT: 'Multiple choice',
-  CHECKBOX: 'Checkbox',
-  PERSON: 'Person',
-  URL: 'Web address',
+  TEXT: t('fieldType.TEXT'),
+  NUMBER: t('fieldType.NUMBER'),
+  DATE: t('fieldType.DATE'),
+  SELECT: t('fieldType.SELECT'),
+  MULTI_SELECT: t('fieldType.MULTI_SELECT'),
+  CHECKBOX: t('fieldType.CHECKBOX'),
+  PERSON: t('fieldType.PERSON'),
+  URL: t('fieldType.URL'),
 };
 
 export const splitList = (text: string) =>

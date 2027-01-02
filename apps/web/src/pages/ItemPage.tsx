@@ -16,6 +16,7 @@ import { ItemHistory } from './ItemHistory.js';
 import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
 import { WatchButton } from './WatchButton.js';
+import { t } from '../i18n.js';
 
 export function ItemPage() {
   const { itemKey = '' } = useParams();
@@ -26,7 +27,7 @@ export function ItemPage() {
   const error = item.error ?? project.error;
 
   if (error) return <ErrorMessage error={error} />;
-  if (!item.data || !project.data) return <p>Loading…</p>;
+  if (!item.data || !project.data) return <p>{t('common.loading')}</p>;
 
   // a new item starts with fresh fields and messages
   return <ItemDetails key={item.data.key} item={item.data} project={project.data} />;
@@ -44,12 +45,14 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
 
   const isSubItem = item.parent !== null && item.parent.type !== 'EPIC';
   const conflict = updateItem.error instanceof ApiError && updateItem.error.status === 409;
-  const childName = item.type === 'EPIC' ? 'Items in this epic' : 'Sub-items';
+  const childName = item.type === 'EPIC' ? t('item.inEpic') : t('item.subItems');
 
   function remove() {
-    const also =
-      item.type !== 'EPIC' && item.children.total > 0 ? ' Its sub-items go with it.' : '';
-    if (!window.confirm(`Delete ${item.key}?${also}`)) return;
+    const question =
+      item.type !== 'EPIC' && item.children.total > 0
+        ? t('item.confirmDeleteWithSubItems', { key: item.key })
+        : t('item.confirmDelete', { key: item.key });
+    if (!window.confirm(question)) return;
     const back = background
       ? `${background.pathname}${background.search}`
       : `/projects/${project.key}`;
@@ -75,7 +78,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         {item.key} {item.title}
       </h1>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-muted">Reported by {item.reporter.name}</p>
+        <p className="text-sm text-muted">{t('item.reportedBy', { name: item.reporter.name })}</p>
         <WatchButton itemKey={item.key} />
       </div>
 
@@ -88,7 +91,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
             refill();
           }}
         >
-          Discard my changes and reload
+          {t('item.discardAndReload')}
         </button>
       )}
       <ItemForm
@@ -99,7 +102,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
         onSaved={refill}
       />
       <output className="mt-2 block text-sm text-success">
-        {updateItem.isSuccess && 'Saved.'}
+        {updateItem.isSuccess && t('common.saved')}
       </output>
 
       {!isSubItem && (
@@ -107,7 +110,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
           <h2 className="text-lg font-medium">{childName}</h2>
           {item.children.total > 0 && (
             <p className="text-sm text-muted">
-              {item.children.done} of {item.children.total} done
+              {t('list.done', { done: item.children.done, total: item.children.total })}
             </p>
           )}
           <ItemList items={item.childItems} project={project} />
@@ -117,7 +120,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
                 projectKey={project.key}
                 parentKey={item.key}
                 withoutEpics
-                label={item.type === 'EPIC' ? 'New item in this epic' : 'New sub-item'}
+                label={item.type === 'EPIC' ? t('item.newInEpic') : t('item.newSubItem')}
               />
             </div>
           )}
@@ -137,7 +140,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
             onClick={remove}
             disabled={deleteItem.isPending}
           >
-            Delete item
+            {t('item.delete')}
           </button>
         </div>
       )}

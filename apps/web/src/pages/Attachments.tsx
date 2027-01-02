@@ -2,11 +2,12 @@ import type { ChangeEvent } from 'react';
 import { useAddAttachment, useAttachments, useDeleteAttachment } from '../api/comments.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 function readableSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1024) return t('attachments.bytes', { size: bytes });
+  if (bytes < 1024 * 1024) return t('attachments.kilobytes', { size: Math.round(bytes / 1024) });
+  return t('attachments.megabytes', { size: (bytes / 1024 / 1024).toFixed(1) });
 }
 
 export function Attachments({ itemKey, canEdit }: { itemKey: string; canEdit: boolean }) {
@@ -23,7 +24,7 @@ export function Attachments({ itemKey, canEdit }: { itemKey: string; canEdit: bo
 
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-medium">Attachments</h2>
+      <h2 className="text-lg font-medium">{t('attachments.heading')}</h2>
       <ErrorMessage error={attachments.error ?? add.error ?? remove.error} />
       <ul>
         {attachments.data?.map((file) => (
@@ -36,17 +37,22 @@ export function Attachments({ itemKey, canEdit }: { itemKey: string; canEdit: bo
               {file.name}
             </a>
             <span className="text-sm text-muted">
-              {readableSize(file.size)}, added by {file.uploadedBy.name}
+              {t('attachments.addedBy', {
+                size: readableSize(file.size),
+                name: file.uploadedBy.name,
+              })}
             </span>
             {canEdit && (
               <button
                 type="button"
                 className={secondaryButton}
                 onClick={() => {
-                  if (window.confirm(`Delete ${file.name}?`)) remove.mutate(file.id);
+                  if (window.confirm(t('attachments.confirmDelete', { name: file.name })))
+                    remove.mutate(file.id);
                 }}
               >
-                Delete<span className="sr-only"> {file.name}</span>
+                {t('common.delete')}
+                <span className="sr-only"> {file.name}</span>
               </button>
             )}
           </li>
@@ -54,11 +60,11 @@ export function Attachments({ itemKey, canEdit }: { itemKey: string; canEdit: bo
       </ul>
       {canEdit && (
         <label className="mt-2 block text-sm">
-          <span className="block font-medium">Add a file</span>
+          <span className="block font-medium">{t('attachments.add')}</span>
           <input type="file" onChange={choose} disabled={add.isPending} />
         </label>
       )}
-      <output className="block text-sm">{add.isPending && 'Uploading…'}</output>
+      <output className="block text-sm">{add.isPending && t('attachments.uploading')}</output>
     </section>
   );
 }

@@ -4,13 +4,14 @@ import { useSaveWorkflow, useWorkflow } from '../api/workflows.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { SelectField } from '../components/SelectField.js';
 import { secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function WorkflowSettings({ project }: { project: Project }) {
   const workflow = useWorkflow(project.key);
 
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-medium">Workflow</h2>
+      <h2 className="text-lg font-medium">{t('workflow.heading')}</h2>
       <ErrorMessage error={workflow.error} />
       {workflow.data && <Rules project={project} workflow={workflow.data} />}
     </section>
@@ -27,7 +28,8 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
     ...project.fields.map((field): [string, string] => [field.id, field.name]),
   ];
   const needNames = new Map(needs);
-  const describe = ({ fromId, toId }: Transition) => `${statusName(fromId)} to ${statusName(toId)}`;
+  const describe = ({ fromId, toId }: Transition) =>
+    t('workflow.move', { from: statusName(fromId) ?? '', to: statusName(toId) ?? '' });
   const statusOptions = project.statuses.map((status) => (
     <option key={status.id} value={status.id}>
       {status.name}
@@ -58,12 +60,10 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
           disabled={save.isPending}
           onChange={(event) => save.mutate({ restrictMoves: event.target.checked, transitions })}
         />
-        Only allow the moves listed here
+        {t('workflow.restrict')}
       </label>
       <p className="text-sm text-muted">
-        {restrictMoves
-          ? 'Items can change status only along these moves.'
-          : 'Items can move freely. List a move to require something before it.'}
+        {restrictMoves ? t('workflow.restricted') : t('workflow.free')}
       </p>
       <ErrorMessage error={save.error} />
 
@@ -75,7 +75,9 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
               {rule.required.length > 0 && (
                 <span className="text-sm text-muted">
                   {' '}
-                  needs {rule.required.map((need) => needNames.get(need)).join(', ')}
+                  {t('workflow.needs', {
+                    list: rule.required.map((need) => needNames.get(need)).join(', '),
+                  })}
                 </span>
               )}
             </span>
@@ -89,7 +91,8 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
                 })
               }
             >
-              Remove<span className="sr-only"> move {describe(rule)}</span>
+              {t('common.remove')}
+              <span className="sr-only"> {t('workflow.removeMove', { move: describe(rule) })}</span>
             </button>
           </li>
         ))}
@@ -98,15 +101,19 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
       {project.statuses.length > 1 && (
         <form className="mt-3 max-w-md space-y-3" onSubmit={add}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <SelectField label="Move from" name="fromId">
+            <SelectField label={t('workflow.from')} name="fromId">
               {statusOptions}
             </SelectField>
-            <SelectField label="Move to" name="toId" defaultValue={project.statuses[1]?.id}>
+            <SelectField
+              label={t('workflow.to')}
+              name="toId"
+              defaultValue={project.statuses[1]?.id}
+            >
               {statusOptions}
             </SelectField>
           </div>
           <fieldset>
-            <legend className="font-medium">Requires</legend>
+            <legend className="font-medium">{t('workflow.requires')}</legend>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               {needs.map(([value, name]) => (
                 <label key={value} className="flex items-center gap-2">
@@ -117,7 +124,7 @@ function Rules({ project, workflow }: { project: Project; workflow: Workflow }) 
             </div>
           </fieldset>
           <button type="submit" className={secondaryButton} disabled={save.isPending}>
-            Add move
+            {t('workflow.add')}
           </button>
         </form>
       )}

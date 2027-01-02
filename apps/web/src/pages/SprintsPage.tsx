@@ -12,6 +12,7 @@ import { usePart } from '../components/usePart.js';
 import { typeName } from './labels.js';
 import { NewSprintForm, SprintControls } from './SprintForms.js';
 import { keyBefore } from './view.js';
+import { t } from '../i18n.js';
 
 export function SprintsPage() {
   const { key = '' } = useParams();
@@ -22,7 +23,7 @@ export function SprintsPage() {
 
   const error = project.error ?? sprints.error ?? items.error;
   if (error) return <ErrorMessage error={error} />;
-  if (!project.data || !sprints.data || !items.data) return <p>Loading…</p>;
+  if (!project.data || !sprints.data || !items.data) return <p>{t('common.loading')}</p>;
 
   const all = items.data;
   const open = sprints.data.filter((sprint) => sprint.state !== 'CLOSED');
@@ -40,9 +41,9 @@ export function SprintsPage() {
 
   return (
     <>
-      <ProjectHeader project={project.data} page="Backlog and sprints" />
+      <ProjectHeader project={project.data} page={t('common.backlogAndSprints')} />
 
-      {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
+      {items.loadingMore && <output className="block text-sm">{t('common.loadingMore')}</output>}
 
       {ordered.map((sprint) => (
         <SprintSection
@@ -53,9 +54,9 @@ export function SprintsPage() {
         />
       ))}
 
-      <section aria-label="Backlog" className="mt-8">
-        <h2 className="text-lg font-medium">Backlog</h2>
-        {backlog.length === 0 && <p className="text-muted">The backlog is empty.</p>}
+      <section aria-label={t('common.backlog')} className="mt-8">
+        <h2 className="text-lg font-medium">{t('common.backlog')}</h2>
+        {backlog.length === 0 && <p className="text-muted">{t('sprints.emptyBacklog')}</p>}
         <Rows {...shared} items={backlog} />
       </section>
 
@@ -81,21 +82,23 @@ function SprintSection({ sprint, ...rest }: Shared & { sprint: Sprint }) {
       <div className="flex flex-wrap items-baseline gap-3">
         <h2 className="text-lg font-medium">{sprint.name}</h2>
         <p className="mr-auto text-sm text-muted">
-          {running ? `Running, ${sprint.startDate} to ${sprint.endDate}` : 'Not started'} · {points}{' '}
-          points
+          {running
+            ? t('sprints.running', { from: sprint.startDate, to: sprint.endDate })
+            : t('sprints.notStarted')}{' '}
+          · {t('common.points', { count: points })}
         </p>
         {running && (
           <Link
             to={`/projects/${rest.project.key}?layout=board&sprint=${sprint.id}`}
             className="rounded hover:underline"
           >
-            Sprint board
+            {t('sprints.board')}
           </Link>
         )}
       </div>
       {sprint.goal && <p className="text-sm">{sprint.goal}</p>}
       <Rows {...rest} />
-      {rest.items.length === 0 && <p className="text-sm text-muted">No items yet.</p>}
+      {rest.items.length === 0 && <p className="text-sm text-muted">{t('sprints.noItems')}</p>}
       {rest.project.canEdit && (
         <SprintControls projectKey={rest.project.key} sprint={sprint} sprints={rest.sprints} />
       )}
@@ -121,13 +124,15 @@ function Rows({ project, sprints, order, items }: Shared) {
               </ItemLink>
               <p className="text-sm text-muted">
                 {item.key} · {typeName(item.type)} ·{' '}
-                {item.points === null ? 'not estimated' : `${item.points} points`}
+                {item.points === null
+                  ? t('sprints.notEstimated')
+                  : t('common.points', { count: item.points })}
               </p>
             </div>
             {project.canEdit && (
               <>
                 <select
-                  aria-label={`Sprint of ${item.key}`}
+                  aria-label={t('list.sprintOf', { key: item.key })}
                   className={`${input} w-auto! text-sm`}
                   value={item.sprintId ?? ''}
                   onChange={(event) =>
@@ -137,7 +142,7 @@ function Rows({ project, sprints, order, items }: Shared) {
                     })
                   }
                 >
-                  <option value="">Backlog</option>
+                  <option value="">{t('common.backlog')}</option>
                   {sprints.map((sprint) => (
                     <option key={sprint.id} value={sprint.id}>
                       {sprint.name}
@@ -147,7 +152,7 @@ function Rows({ project, sprints, order, items }: Shared) {
                 <button
                   type="button"
                   className={secondaryButton}
-                  aria-label={`Move ${item.key} up`}
+                  aria-label={t('common.moveUp', { name: item.key })}
                   disabled={index === 0}
                   onClick={() => {
                     const above = items[index - 1];
@@ -164,7 +169,7 @@ function Rows({ project, sprints, order, items }: Shared) {
                 <button
                   type="button"
                   className={secondaryButton}
-                  aria-label={`Move ${item.key} down`}
+                  aria-label={t('common.moveDown', { name: item.key })}
                   disabled={index === items.length - 1}
                   onClick={() => {
                     const below = items[index + 1];

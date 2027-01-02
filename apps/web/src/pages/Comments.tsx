@@ -6,6 +6,7 @@ import { useMe } from '../api/session.js';
 import { Markdown } from '../components/Markdown.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function Comments({ itemKey }: { itemKey: string }) {
   const comments = useComments(itemKey);
@@ -13,7 +14,7 @@ export function Comments({ itemKey }: { itemKey: string }) {
 
   return (
     <section className="mt-8">
-      <h2 className="text-lg font-medium">Comments</h2>
+      <h2 className="text-lg font-medium">{t('comments.heading')}</h2>
       <ErrorMessage error={comments.error} />
       <ol className="divide-y divide-line">
         {comments.data?.map((comment) => (
@@ -22,8 +23,8 @@ export function Comments({ itemKey }: { itemKey: string }) {
       </ol>
       <CommentForm
         itemKey={itemKey}
-        label="New comment"
-        action="Add comment"
+        label={t('comments.new')}
+        action={t('comments.add')}
         error={add.error}
         pending={add.isPending}
         onSave={(body, form) => add.mutate(body, { onSuccess: () => form.reset() })}
@@ -44,13 +45,13 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
       <p className="text-sm text-muted">
         <span className="font-medium text-ink">{comment.author.name}</span>{' '}
         <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time>
-        {comment.editedAt && ' (edited)'}
+        {comment.editedAt && ` ${t('comments.edited')}`}
       </p>
       {editing ? (
         <CommentForm
           itemKey={itemKey}
-          label="Edit comment"
-          action="Save comment"
+          label={t('comments.edit')}
+          action={t('comments.save')}
           initial={comment.body}
           error={edit.error}
           pending={edit.isPending}
@@ -64,16 +65,16 @@ function CommentRow({ itemKey, comment }: { itemKey: string; comment: Comment })
       {own && (
         <div className="mt-1 flex gap-2">
           <button type="button" className={secondaryButton} onClick={() => setEditing(!editing)}>
-            {editing ? 'Cancel' : 'Edit'}
+            {editing ? t('common.cancel') : t('common.edit')}
           </button>
           <button
             type="button"
             className={secondaryButton}
             onClick={() => {
-              if (window.confirm('Delete this comment?')) remove.mutate(comment.id);
+              if (window.confirm(t('comments.confirmDelete'))) remove.mutate(comment.id);
             }}
           >
-            Delete
+            {t('common.delete')}
           </button>
         </div>
       )}
@@ -129,12 +130,12 @@ function CommentForm({ itemKey, label, action, initial, error, pending, onSave }
           {action}
         </button>
         <select
-          aria-label="Mention someone"
+          aria-label={t('comments.mention')}
           className={`${input} w-auto! text-sm`}
           value=""
           onChange={(event) => mention(event.target.value)}
         >
-          <option value="">Mention someone…</option>
+          <option value="">{t('comments.mentionChoice')}</option>
           {people.data?.map((person) => (
             <option key={person.id} value={person.name}>
               {person.name}

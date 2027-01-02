@@ -8,6 +8,7 @@ import { SearchBar } from './SearchBar.js';
 import { ProjectTree } from './Sidebar.js';
 import { secondaryButton, tab } from './styles.js';
 import { ThemeSelect } from './ThemeSelect.js';
+import { t } from '../i18n.js';
 
 interface Props {
   me: User;
@@ -38,26 +39,28 @@ export function Layout({ me, organisationName, children }: Props) {
             aria-expanded={open}
             onClick={() => setOpenOn(open ? null : pathname)}
           >
-            Menu
+            {t('layout.menu')}
           </button>
         </div>
         <nav
-          aria-label="Main"
+          aria-label={t('layout.main')}
           className={`${open ? 'block' : 'hidden'} border-b border-line px-2 pb-3 md:block md:border-b-0`}
         >
           <NavLink to="/" className={link}>
-            Home
+            {t('layout.home')}
           </NavLink>
           <NavLink to="/notifications" className={link}>
-            Notifications{unread > 0 && ` (${unread})`}
+            {unread > 0
+              ? t('layout.unreadNotifications', { count: unread })
+              : t('layout.notifications')}
           </NavLink>
           {me.role === 'ADMIN' && (
             <>
               <NavLink to="/people" className={link}>
-                People
+                {t('layout.people')}
               </NavLink>
               <NavLink to="/item-types" className={link}>
-                Item types
+                {t('layout.itemTypes')}
               </NavLink>
             </>
           )}
@@ -65,7 +68,7 @@ export function Layout({ me, organisationName, children }: Props) {
           <div className="mt-6 space-y-2 border-t border-line pt-3">
             <ThemeSelect />
             <NavLink to="/password" className={link}>
-              Password
+              {t('common.password')}
             </NavLink>
             <button
               type="button"
@@ -73,7 +76,7 @@ export function Layout({ me, organisationName, children }: Props) {
               onClick={() => signOut.mutate()}
               disabled={signOut.isPending}
             >
-              Sign out
+              {t('layout.signOut')}
             </button>
           </div>
         </nav>
@@ -81,8 +84,7 @@ export function Layout({ me, organisationName, children }: Props) {
       <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8">
         {me.role === 'ADMIN' && isExposed(window.location) && (
           <p role="alert" className="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-danger">
-            This site is not using HTTPS, so passwords can be read on the way. Put a reverse proxy
-            with HTTPS in front of it.
+            {t('layout.insecure')}
           </p>
         )}
         {children}

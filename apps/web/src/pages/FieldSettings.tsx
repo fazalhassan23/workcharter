@@ -14,11 +14,12 @@ import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { secondaryButton } from '../components/styles.js';
 import { FIELD_TYPE_NAMES, splitList } from './labels.js';
+import { t } from '../i18n.js';
 
 export function FieldSettings({ project }: { project: Project }) {
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-medium">Custom fields</h2>
+      <h2 className="text-lg font-medium">{t('fields.heading')}</h2>
       <ul className="divide-y divide-line">
         {project.fields.map((field) => (
           <FieldRow key={field.id} projectKey={project.key} field={field} />
@@ -46,7 +47,7 @@ function FieldRow({ projectKey, field }: { projectKey: string; field: CustomFiel
   }
 
   function confirmRemoval() {
-    if (window.confirm(`Delete ${field.name}? Its value is removed from every item.`)) {
+    if (window.confirm(t('fields.confirmDelete', { name: field.name }))) {
       remove.mutate(field.id);
     }
   }
@@ -55,23 +56,25 @@ function FieldRow({ projectKey, field }: { projectKey: string; field: CustomFiel
     <li className="py-3">
       <form className="max-w-md space-y-3" onSubmit={save}>
         <Field
-          label={`${FIELD_TYPE_NAMES[field.type]} field`}
+          label={t('fields.ofType', { type: FIELD_TYPE_NAMES[field.type] })}
           name="name"
           defaultValue={field.name}
         />
         {hasOptions(field.type) && (
           <Field
-            label={`Options of ${field.name}`}
+            label={t('fields.optionsOf', { name: field.name })}
             name="options"
             defaultValue={field.options.join(', ')}
           />
         )}
         <div className="flex gap-2">
           <button type="submit" className={secondaryButton} disabled={update.isPending}>
-            Save<span className="sr-only"> {field.name}</span>
+            {t('common.save')}
+            <span className="sr-only"> {field.name}</span>
           </button>
           <button type="button" className={secondaryButton} onClick={confirmRemoval}>
-            Delete<span className="sr-only"> {field.name}</span>
+            {t('common.delete')}
+            <span className="sr-only"> {field.name}</span>
           </button>
         </div>
       </form>
@@ -101,9 +104,9 @@ function NewField({ projectKey }: { projectKey: string }) {
   return (
     <form className="mt-3 max-w-md space-y-3" onSubmit={submit} noValidate>
       <ErrorMessage error={create.error} />
-      <Field label="New field" name="name" autoComplete="off" error={errors.name} />
+      <Field label={t('fields.new')} name="name" autoComplete="off" error={errors.name} />
       <SelectField
-        label="Kind of value"
+        label={t('fields.kind')}
         value={type}
         onChange={(event) => setType(fieldTypeSchema.parse(event.target.value))}
       >
@@ -115,14 +118,14 @@ function NewField({ projectKey }: { projectKey: string }) {
       </SelectField>
       {hasOptions(type) && (
         <Field
-          label="Options"
+          label={t('fields.options')}
           name="options"
-          hint="Separate options with commas"
+          hint={t('fields.optionsHint')}
           error={errors.options}
         />
       )}
       <button type="submit" className={secondaryButton} disabled={create.isPending}>
-        Add field
+        {t('fields.add')}
       </button>
     </form>
   );

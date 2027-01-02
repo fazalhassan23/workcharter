@@ -12,12 +12,13 @@ import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, input, secondaryButton } from '../components/styles.js';
 import { CATEGORY_NAMES } from './labels.js';
+import { t } from '../i18n.js';
 
 export function StatusSettings({ project }: { project: Project }) {
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-medium">Statuses</h2>
-      <p className="text-sm text-muted">Listed in board order. New items get the first one.</p>
+      <h2 className="text-lg font-medium">{t('statuses.heading')}</h2>
+      <p className="text-sm text-muted">{t('statuses.intro')}</p>
       <ul className="divide-y divide-line">
         {project.statuses.map((status, position) => (
           <StatusRow key={status.id} project={project} status={status} position={position} />
@@ -59,16 +60,17 @@ function StatusRow({ project, status, position }: RowProps) {
         <form className="flex flex-1 gap-2" onSubmit={rename}>
           <input
             name="name"
-            aria-label={`Name of status ${status.name}`}
+            aria-label={t('statuses.nameOf', { name: status.name })}
             defaultValue={status.name}
             className={`${input} min-w-32 flex-1`}
           />
           <button type="submit" className={secondaryButton}>
-            Rename<span className="sr-only"> {status.name}</span>
+            {t('statuses.rename')}
+            <span className="sr-only"> {status.name}</span>
           </button>
         </form>
         <select
-          aria-label={`Category of ${status.name}`}
+          aria-label={t('statuses.categoryOf', { name: status.name })}
           className={`${input} w-auto!`}
           value={status.category}
           onChange={(event) =>
@@ -87,7 +89,7 @@ function StatusRow({ project, status, position }: RowProps) {
         <button
           type="button"
           className={secondaryButton}
-          aria-label={`Move ${status.name} up`}
+          aria-label={t('common.moveUp', { name: status.name })}
           disabled={position === 0}
           onClick={() => move(position - 1)}
         >
@@ -96,7 +98,7 @@ function StatusRow({ project, status, position }: RowProps) {
         <button
           type="button"
           className={secondaryButton}
-          aria-label={`Move ${status.name} down`}
+          aria-label={t('common.moveDown', { name: status.name })}
           disabled={position === project.statuses.length - 1}
           onClick={() => move(position + 1)}
         >
@@ -104,14 +106,18 @@ function StatusRow({ project, status, position }: RowProps) {
         </button>
         {others.length > 0 && (
           <button type="button" className={secondaryButton} onClick={() => setRemoving(!removing)}>
-            Delete<span className="sr-only"> {status.name}</span>
+            {t('common.delete')}
+            <span className="sr-only"> {status.name}</span>
           </button>
         )}
       </div>
       {removing && (
         <form className="flex max-w-md items-end gap-2" onSubmit={confirmRemoval}>
           <div className="flex-1">
-            <SelectField label={`Move items in ${status.name} to`} name="replacementId">
+            <SelectField
+              label={t('statuses.moveItemsTo', { name: status.name })}
+              name="replacementId"
+            >
               {others.map((other) => (
                 <option key={other.id} value={other.id}>
                   {other.name}
@@ -120,7 +126,7 @@ function StatusRow({ project, status, position }: RowProps) {
             </SelectField>
           </div>
           <button type="submit" className={button} disabled={remove.isPending}>
-            Delete status
+            {t('statuses.delete')}
           </button>
         </form>
       )}
@@ -143,8 +149,8 @@ function NewStatus({ projectKey }: { projectKey: string }) {
   return (
     <form className="mt-3 max-w-md space-y-3" onSubmit={submit} noValidate>
       <ErrorMessage error={create.error} />
-      <Field label="New status" name="name" autoComplete="off" error={errors.name} />
-      <SelectField label="Counts as" name="category">
+      <Field label={t('statuses.new')} name="name" autoComplete="off" error={errors.name} />
+      <SelectField label={t('statuses.countsAs')} name="category">
         {statusCategorySchema.options.map((category) => (
           <option key={category} value={category}>
             {CATEGORY_NAMES[category]}
@@ -152,7 +158,7 @@ function NewStatus({ projectKey }: { projectKey: string }) {
         ))}
       </SelectField>
       <button type="submit" className={secondaryButton} disabled={create.isPending}>
-        Add status
+        {t('statuses.add')}
       </button>
     </form>
   );

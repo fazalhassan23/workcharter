@@ -3,6 +3,7 @@ import { useResetPassword, useUpdateUser } from '../api/users.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, secondaryButton } from '../components/styles.js';
 import { ROLE_NAMES } from './roles.js';
+import { t } from '../i18n.js';
 
 interface Props {
   user: User;
@@ -16,12 +17,12 @@ export function UserRow({ user, isSelf, onPasswordIssued }: Props) {
   const error = updateUser.error ?? resetPassword.error;
 
   function toggleActive() {
-    if (user.active && !window.confirm(`Deactivate ${user.name}? They will be signed out.`)) return;
+    if (user.active && !window.confirm(t('people.confirmDeactivate', { name: user.name }))) return;
     updateUser.mutate({ id: user.id, active: !user.active });
   }
 
   function reset() {
-    if (!window.confirm(`Reset the password of ${user.name}? They will be signed out.`)) return;
+    if (!window.confirm(t('people.confirmReset', { name: user.name }))) return;
     resetPassword.mutate(user.id, { onSuccess: onPasswordIssued });
   }
 
@@ -31,12 +32,14 @@ export function UserRow({ user, isSelf, onPasswordIssued }: Props) {
         <div className="min-w-48 flex-1">
           <p className="font-medium">
             {user.name}
-            {!user.active && <span className="ml-2 text-sm text-muted">(deactivated)</span>}
+            {!user.active && (
+              <span className="ml-2 text-sm text-muted">{t('people.deactivated')}</span>
+            )}
           </p>
           <p className="text-sm break-all text-muted">{user.email}</p>
         </div>
         <select
-          aria-label={`Role of ${user.name}`}
+          aria-label={t('people.roleOf', { name: user.name })}
           className={`${input} w-auto!`}
           value={user.role}
           onChange={(event) =>
@@ -51,11 +54,12 @@ export function UserRow({ user, isSelf, onPasswordIssued }: Props) {
         </select>
         {!isSelf && (
           <button type="button" className={secondaryButton} onClick={reset}>
-            Reset password<span className="sr-only"> of {user.name}</span>
+            {t('people.resetPassword')}
+            <span className="sr-only"> {t('people.ofName', { name: user.name })}</span>
           </button>
         )}
         <button type="button" className={secondaryButton} onClick={toggleActive}>
-          {user.active ? 'Deactivate' : 'Reactivate'}
+          {user.active ? t('people.deactivate') : t('people.reactivate')}
           <span className="sr-only"> {user.name}</span>
         </button>
       </div>

@@ -5,6 +5,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
 import { NewUserForm } from './NewUserForm.js';
 import { UserRow } from './UserRow.js';
+import { t } from '../i18n.js';
 
 export function UsersPage({ me }: { me: User }) {
   const users = useUsers();
@@ -12,25 +13,25 @@ export function UsersPage({ me }: { me: User }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">People</h1>
+      <h1 className="text-2xl font-semibold">{t('layout.people')}</h1>
 
-      <h2 className="mt-6 mb-3 text-lg font-medium">Add someone</h2>
+      <h2 className="mt-6 mb-3 text-lg font-medium">{t('people.add')}</h2>
       <NewUserForm onCreated={setIssued} />
 
       <output className="block">
         {issued && (
           <p className="mt-4 rounded-md border border-success bg-surface px-3 py-2">
-            Temporary password for {issued.user.email}:{' '}
+            {t('people.temporaryFor', { email: issued.user.email })}{' '}
             <code className="font-semibold">{issued.temporaryPassword}</code>
             <br />
-            Give it to them now. It is not shown again.
+            {t('people.giveNow')}
           </p>
         )}
       </output>
 
-      <h2 className="mt-8 text-lg font-medium">Accounts</h2>
+      <h2 className="mt-8 text-lg font-medium">{t('people.accounts')}</h2>
       <ErrorMessage error={users.error} />
-      {users.isPending && <p>Loading…</p>}
+      {users.isPending && <p>{t('common.loading')}</p>}
       <ul className="divide-y divide-line">
         {users.data?.map((user) => (
           <UserRow
@@ -42,13 +43,10 @@ export function UsersPage({ me }: { me: User }) {
         ))}
       </ul>
 
-      <h2 className="mt-8 mb-2 text-lg font-medium">All data</h2>
-      <p className="mb-3 text-muted">
-        Everything in this installation as one JSON file. Passwords and the attached files
-        themselves are not in it.
-      </p>
+      <h2 className="mt-8 mb-2 text-lg font-medium">{t('people.allData')}</h2>
+      <p className="mb-3 text-muted">{t('people.allDataIntro')}</p>
       <a href="/api/v1/export" download className={`inline-block ${secondaryButton}`}>
-        Download all data
+        {t('people.download')}
       </a>
     </>
   );

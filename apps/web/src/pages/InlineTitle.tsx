@@ -2,6 +2,7 @@ import type { ItemSummary } from '@workcharter/shared';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { ItemLink } from '../components/ItemLink.js';
 import { input, quiet, reveal } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 interface Props {
   item: ItemSummary;
@@ -35,7 +36,7 @@ export function InlineTitle({ item, canEdit, onRename }: Props) {
     return (
       <input
         ref={field}
-        aria-label={`Title of ${item.key}`}
+        aria-label={t('list.titleOf', { key: item.key })}
         className={`${input} py-1!`}
         defaultValue={item.title}
         maxLength={255}
@@ -54,7 +55,7 @@ export function InlineTitle({ item, canEdit, onRename }: Props) {
         <button
           type="button"
           className={`${quiet} ${reveal} ml-1 py-0! text-muted`}
-          aria-label={`Rename ${item.key}`}
+          aria-label={t('list.rename', { key: item.key })}
           onClick={() => setEditing(true)}
         >
           ✎

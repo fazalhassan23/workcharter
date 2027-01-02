@@ -3,6 +3,7 @@ import { useValidatedForm } from '../api/form.js';
 import { useSignIn } from '../api/session.js';
 import { AccountForm } from '../components/AccountForm.js';
 import { Field } from '../components/Field.js';
+import { t } from '../i18n.js';
 
 export function SignInPage({ organisationName }: { organisationName: string | null }) {
   const signIn = useSignIn();
@@ -10,9 +11,9 @@ export function SignInPage({ organisationName }: { organisationName: string | nu
 
   return (
     <AccountForm
-      title="Sign in to WorkCharter"
+      title={t('account.signInTitle')}
       intro={organisationName}
-      submitLabel="Sign in"
+      submitLabel={t('account.signIn')}
       pending={signIn.isPending}
       error={signIn.error}
       onSubmit={(values) => {
@@ -21,7 +22,7 @@ export function SignInPage({ organisationName }: { organisationName: string | nu
       }}
     >
       <Field
-        label="Email address"
+        label={t('common.emailAddress')}
         name="email"
         type="email"
         autoComplete="username"
@@ -29,7 +30,7 @@ export function SignInPage({ organisationName }: { organisationName: string | nu
         error={errors.email}
       />
       <Field
-        label="Password"
+        label={t('common.password')}
         name="password"
         type="password"
         autoComplete="current-password"

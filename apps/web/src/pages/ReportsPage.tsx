@@ -7,6 +7,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ProjectHeader } from './ProjectHeader.js';
 import { SelectField } from '../components/SelectField.js';
 import { BurndownChart, VelocityChart } from './charts.js';
+import { t } from '../i18n.js';
 
 export function ReportsPage() {
   const { key = '' } = useParams();
@@ -16,29 +17,29 @@ export function ReportsPage() {
 
   const error = project.error ?? sprints.error ?? velocity.error;
   if (error) return <ErrorMessage error={error} />;
-  if (!project.data || !sprints.data || !velocity.data) return <p>Loading…</p>;
+  if (!project.data || !sprints.data || !velocity.data) return <p>{t('common.loading')}</p>;
 
   const started = sprints.data.filter((sprint) => sprint.state !== 'PLANNED');
 
   return (
     <>
-      <ProjectHeader project={project.data} page="Reports" />
+      <ProjectHeader project={project.data} page={t('common.reports')} />
 
-      <h2 className="mt-6 mb-2 text-lg font-medium">Burndown</h2>
+      <h2 className="mt-6 mb-2 text-lg font-medium">{t('reports.burndown')}</h2>
       {started.length === 0 ? (
-        <p className="text-muted">Start a sprint to see its burndown.</p>
+        <p className="text-muted">{t('reports.startSprint')}</p>
       ) : (
         <Burndown projectKey={key} sprints={started} />
       )}
 
-      <h2 className="mt-10 mb-2 text-lg font-medium">Velocity</h2>
+      <h2 className="mt-10 mb-2 text-lg font-medium">{t('reports.velocity')}</h2>
       {velocity.data.length === 0 ? (
-        <p className="text-muted">Close a sprint to see velocity.</p>
+        <p className="text-muted">{t('reports.closeSprint')}</p>
       ) : (
         <>
           <VelocityChart sprints={velocity.data} />
           <Table
-            head={['Sprint', 'Committed', 'Completed']}
+            head={[t('common.sprint'), t('reports.committed'), t('reports.completed')]}
             rows={velocity.data.map((s) => [s.name, s.committedPoints, s.completedPoints])}
           />
         </>
@@ -56,7 +57,7 @@ function Burndown({ projectKey, sprints }: { projectKey: string; sprints: Sprint
     <>
       <div className="max-w-xs">
         <SelectField
-          label="Sprint"
+          label={t('common.sprint')}
           value={chosen}
           onChange={(event) => setChosen(event.target.value)}
         >
@@ -69,13 +70,13 @@ function Burndown({ projectKey, sprints }: { projectKey: string; sprints: Sprint
       </div>
       <ErrorMessage error={burndown.error} />
       {burndown.data && burndown.data.length === 0 && (
-        <p className="text-muted">Nothing to show before the sprint's first day.</p>
+        <p className="text-muted">{t('reports.beforeStart')}</p>
       )}
       {burndown.data && burndown.data.length > 0 && (
         <>
           <BurndownChart days={burndown.data} />
           <Table
-            head={['Day', 'Points left', 'All points']}
+            head={[t('reports.day'), t('reports.pointsLeft'), t('reports.allPoints')]}
             rows={burndown.data.map((day) => [day.date, day.remaining, day.scope])}
           />
         </>
@@ -88,7 +89,7 @@ function Burndown({ projectKey, sprints }: { projectKey: string; sprints: Sprint
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
     <details className="mt-2">
-      <summary className="cursor-pointer text-sm">Show as a table</summary>
+      <summary className="cursor-pointer text-sm">{t('reports.asTable')}</summary>
       <table className="mt-2 text-sm">
         <thead>
           <tr>

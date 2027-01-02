@@ -4,6 +4,7 @@ import { useImport } from '../api/transfer.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 /** Download the project as CSV, or add items from a file: choose it, check it, import it. */
 export function ImportExport({ projectKey }: { projectKey: string }) {
@@ -42,21 +43,21 @@ export function ImportExport({ projectKey }: { projectKey: string }) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-lg font-medium">Import and export</h2>
+      <h2 className="text-lg font-medium">{t('transfer.heading')}</h2>
       <p className="my-2">
         <a href={`/api/v1/projects/${projectKey}/export.csv`} download className="underline">
-          Export all items as CSV
+          {t('transfer.export')}
         </a>
       </p>
       <label className="block text-sm">
-        <span className="block font-medium">Import from a CSV file</span>
+        <span className="block font-medium">{t('transfer.import')}</span>
         <input type="file" accept=".csv,text/csv" onChange={(event) => void choose(event)} />
       </label>
       <ErrorMessage error={run.error} />
 
       {result && csv && (
         <div className="mt-4 max-w-md space-y-3">
-          <p className="text-sm">Choose which column of your file fills each part of an item.</p>
+          <p className="text-sm">{t('transfer.chooseColumns')}</p>
           {result.targets.map((target) => (
             <SelectField
               key={target.id}
@@ -66,7 +67,7 @@ export function ImportExport({ projectKey }: { projectKey: string }) {
                 check(csv, { ...result.mapping, [target.id]: event.target.value })
               }
             >
-              <option value="">Not imported</option>
+              <option value="">{t('transfer.notImported')}</option>
               {result.columns.map((column) => (
                 <option key={column} value={column}>
                   {column}
@@ -80,14 +81,16 @@ export function ImportExport({ projectKey }: { projectKey: string }) {
       {result && (
         <>
           <output className="mt-3 block">
-            {done ? `Imported ${result.ready} items.` : `${result.ready} rows are ready.`}
+            {done
+              ? t('transfer.imported', { count: result.ready })
+              : t('transfer.ready', { count: result.ready })}
             {result.failures.length > 0 &&
-              ` ${result.failures.length} ${done ? 'were left out' : 'will be left out'}:`}
+              ` ${t(done ? 'transfer.leftOut' : 'transfer.willBeLeftOut', { count: result.failures.length })}`}
           </output>
           <ul className="max-h-48 overflow-y-auto text-sm text-danger">
             {result.failures.map((failure) => (
               <li key={failure.row}>
-                Row {failure.row}: {failure.message}
+                {t('transfer.row', { row: failure.row, message: failure.message })}
               </li>
             ))}
           </ul>
@@ -102,10 +105,10 @@ export function ImportExport({ projectKey }: { projectKey: string }) {
             onClick={importRows}
             disabled={run.isPending || result.ready === 0 || !result.mapping.title}
           >
-            Import {result.ready} items
+            {t('transfer.importRows', { count: result.ready })}
           </button>
           <button type="button" className={secondaryButton} onClick={() => setCsv('')}>
-            Cancel
+            {t('common.cancel')}
           </button>
         </div>
       )}

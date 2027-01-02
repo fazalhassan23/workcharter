@@ -15,6 +15,7 @@ import { SetupPage } from './pages/SetupPage.js';
 import { SignInPage } from './pages/SignInPage.js';
 import { SprintsPage } from './pages/SprintsPage.js';
 import { UsersPage } from './pages/UsersPage.js';
+import { t } from './i18n.js';
 
 export function App() {
   const setup = useSetupStatus();
@@ -23,8 +24,8 @@ export function App() {
   const location = useLocation();
   const background = useBackground();
 
-  if (setup.isPending || me.isPending) return <Notice>Loading…</Notice>;
-  if (!setup.data || me.data === undefined) return <Notice>Cannot reach the server.</Notice>;
+  if (setup.isPending || me.isPending) return <Notice>{t('common.loading')}</Notice>;
+  if (!setup.data || me.data === undefined) return <Notice>{t('app.unreachable')}</Notice>;
 
   if (setup.data.required) return <SetupPage />;
   if (!me.data) return <SignInPage organisationName={setup.data.organisationName} />;

@@ -1,6 +1,7 @@
 import { useSetWatch, useWatch } from '../api/notifications.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function WatchButton({ itemKey }: { itemKey: string }) {
   const watch = useWatch(itemKey);
@@ -16,7 +17,7 @@ export function WatchButton({ itemKey }: { itemKey: string }) {
         onClick={() => setWatch.mutate(!watching)}
         disabled={setWatch.isPending}
       >
-        {watching ? 'Stop watching' : 'Watch'}
+        {watching ? t('item.stopWatching') : t('item.watch')}
       </button>
       <ErrorMessage error={setWatch.error} />
     </>

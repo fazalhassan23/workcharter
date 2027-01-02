@@ -10,8 +10,7 @@ import {
 } from 'react-router';
 import { ItemPage } from '../pages/ItemPage.js';
 import { secondaryButton } from './styles.js';
-
-const DISCARD = 'Discard what you have typed?';
+import { t } from '../i18n.js';
 
 /** An item opened over the page it was chosen from. Escape or Close goes back to that page. */
 export function ItemPanel({ background }: { background: Location }) {
@@ -30,12 +29,12 @@ export function ItemPanel({ background }: { background: Location }) {
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm(DISCARD)) blocker.proceed();
+    if (window.confirm(t('panel.discard'))) blocker.proceed();
     else blocker.reset();
   }, [blocker]);
 
   function close() {
-    if (holdsUnsaved(dialog.current) && !window.confirm(DISCARD)) return;
+    if (holdsUnsaved(dialog.current) && !window.confirm(t('panel.discard'))) return;
     closing.current = true;
     dialog.current?.close();
   }
@@ -43,7 +42,7 @@ export function ItemPanel({ background }: { background: Location }) {
   return (
     <dialog
       ref={dialog}
-      aria-label="Item"
+      aria-label={t('panel.label')}
       className="my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-2xl overflow-y-auto border-l border-line bg-canvas px-4 pb-8 text-ink shadow-2xl backdrop:bg-black/40 md:px-6"
       onCancel={(event) => {
         // a file chooser that is dismissed sends the same event up from its input
@@ -56,10 +55,10 @@ export function ItemPanel({ background }: { background: Location }) {
       <div className="sticky top-0 z-10 -mx-4 mb-4 flex justify-end gap-2 border-b border-line bg-canvas px-4 py-2 md:-mx-6 md:px-6">
         {/* without the panel's state, the same address is the item's own page */}
         <Link to={pathname} replace className={secondaryButton}>
-          Open full page
+          {t('panel.openFull')}
         </Link>
         <button type="button" className={secondaryButton} onClick={close}>
-          Close
+          {t('common.close')}
         </button>
       </div>
       <Routes>

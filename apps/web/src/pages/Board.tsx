@@ -9,6 +9,7 @@ import { AddInStatus } from './AddInStatus.js';
 import { PRIORITY_NAMES, typeName } from './labels.js';
 import { MoveButtons } from './MoveButtons.js';
 import { keyBefore } from './view.js';
+import { t } from '../i18n.js';
 
 interface Props {
   project: Project;
@@ -100,7 +101,7 @@ export function Board({ project, items, order, manual }: Props) {
                         item.key,
                         typeName(item.type),
                         item.priority !== 'MEDIUM' && PRIORITY_NAMES[item.priority],
-                        item.dueDate && `due ${item.dueDate}`,
+                        item.dueDate && t('list.due', { date: item.dueDate }),
                         item.assignees.map(({ name }) => name).join(', '),
                       ]
                         .filter(Boolean)
@@ -109,7 +110,7 @@ export function Board({ project, items, order, manual }: Props) {
                     {project.canEdit && (
                       <div className="mt-2 flex gap-1">
                         <select
-                          aria-label={`Status of ${item.key}`}
+                          aria-label={t('list.statusOf', { key: item.key })}
                           className={`${quiet} ${reveal} min-w-0 flex-1`}
                           value={item.statusId}
                           onChange={(event) =>

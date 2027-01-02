@@ -13,6 +13,7 @@ import { CustomField, personChoices } from './CustomField.js';
 import { Description } from './Description.js';
 import { changedFields } from './item-changes.js';
 import { PRIORITY_NAMES } from './labels.js';
+import { t } from '../i18n.js';
 
 interface Props {
   item: Item;
@@ -50,9 +51,14 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
       <ErrorMessage error={updateItem.error} />
       {/* a fieldset is otherwise as wide as its widest line of code, and the page with it */}
       <fieldset disabled={!project.canEdit} className="min-w-0 space-y-4">
-        <Field label="Title" name="title" defaultValue={original.title} error={errors.title} />
+        <Field
+          label={t('common.title')}
+          name="title"
+          defaultValue={original.title}
+          error={errors.title}
+        />
         <div className="grid gap-4 sm:grid-cols-3">
-          <SelectField label="Status" name="statusId" defaultValue={original.statusId}>
+          <SelectField label={t('common.status')} name="statusId" defaultValue={original.statusId}>
             {project.statuses.map((status) => (
               <option key={status.id} value={status.id}>
                 {status.name}
@@ -62,7 +68,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
           {/* remounted once added types arrive, so that the item's own shows as chosen */}
           <SelectField
             key={types.length}
-            label="Type"
+            label={t('common.type')}
             name="type"
             defaultValue={original.type}
             error={errors.type}
@@ -73,7 +79,11 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
               </option>
             ))}
           </SelectField>
-          <SelectField label="Priority" name="priority" defaultValue={original.priority}>
+          <SelectField
+            label={t('common.priority')}
+            name="priority"
+            defaultValue={original.priority}
+          >
             {prioritySchema.options.map((priority) => (
               <option key={priority} value={priority}>
                 {PRIORITY_NAMES[priority]}
@@ -81,21 +91,21 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
             ))}
           </SelectField>
           <Field
-            label="Start date"
+            label={t('common.startDate')}
             name="startDate"
             type="date"
             defaultValue={original.startDate ?? ''}
             error={errors.startDate}
           />
           <Field
-            label="Due date"
+            label={t('common.dueDate')}
             name="dueDate"
             type="date"
             defaultValue={original.dueDate ?? ''}
             error={errors.dueDate}
           />
           <Field
-            label="Story points"
+            label={t('item.points')}
             name="points"
             type="number"
             min="0"
@@ -104,12 +114,12 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
           />
           {inEpic && sprints.data && (
             <SelectField
-              label="Sprint"
+              label={t('common.sprint')}
               name="sprintId"
               defaultValue={original.sprintId ?? ''}
               error={errors.sprintId}
             >
-              <option value="">Backlog</option>
+              <option value="">{t('common.backlog')}</option>
               {sprints.data
                 // a closed sprint is listed only for the items it finished with
                 .filter((sprint) => sprint.state !== 'CLOSED' || sprint.id === original.sprintId)
@@ -122,12 +132,12 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
           )}
           {inEpic && epics.data && (
             <SelectField
-              label="Epic"
+              label={t('item.epic')}
               name="parentKey"
               defaultValue={original.parent?.key ?? ''}
               error={errors.parentKey}
             >
-              <option value="">None</option>
+              <option value="">{t('common.none')}</option>
               {epics.data.map((epic) => (
                 <option key={epic.key} value={epic.key}>
                   {epic.title}
@@ -151,14 +161,14 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
           </div>
         )}
         <Field
-          label="Labels"
+          label={t('item.labels')}
           name="labels"
           defaultValue={original.labels.join(', ')}
-          hint="Separate labels with commas"
+          hint={t('item.labelsHint')}
           error={errors.labels}
         />
         <fieldset>
-          <legend className="font-medium">Assignees</legend>
+          <legend className="font-medium">{t('item.assignees')}</legend>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {[...people].map(([id, name]) => (
               <label key={id} className="flex items-center gap-2">
@@ -177,7 +187,7 @@ export function ItemForm({ item, project, updateItem, onSaved }: Props) {
         <Description text={original.description} canEdit={project.canEdit} />
         {project.canEdit && (
           <button type="submit" className={button} disabled={updateItem.isPending}>
-            Save
+            {t('common.save')}
           </button>
         )}
       </fieldset>

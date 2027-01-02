@@ -6,6 +6,7 @@ import { usePanelState } from './panel.js';
 import { ErrorMessage } from './ErrorMessage.js';
 import { input, secondaryButton } from './styles.js';
 import { type Command, useCommands } from './useCommands.js';
+import { t } from '../i18n.js';
 
 /** Finds any item and runs commands from anywhere: the button, or Ctrl+K (⌘K on a Mac). */
 export function SearchBar() {
@@ -72,11 +73,11 @@ export function SearchBar() {
         onClick={() => dialog.current?.showModal()}
         aria-keyshortcuts="Control+K"
       >
-        Search
+        {t('search.button')}
       </button>
       <dialog
         ref={dialog}
-        aria-label="Search items"
+        aria-label={t('search.label')}
         className="mx-auto mt-24 w-full max-w-lg rounded-lg border border-line bg-surface p-4 text-ink shadow-xl backdrop:bg-black/30"
         onClose={() => setQuery('')}
         onKeyDown={step}
@@ -85,14 +86,14 @@ export function SearchBar() {
           <input
             type="search"
             className={input}
-            aria-label="Search"
-            placeholder="Search items, or type a command"
+            aria-label={t('search.button')}
+            placeholder={t('search.placeholder')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             maxLength={100}
           />
           <button type="button" className={secondaryButton} onClick={close}>
-            Close
+            {t('common.close')}
           </button>
         </form>
         <ErrorMessage error={results.error} />
@@ -127,7 +128,7 @@ export function SearchBar() {
           {query.trim().length >= 2 &&
             results.data?.length === 0 &&
             commands.length === 0 &&
-            'Nothing found.'}
+            t('search.nothing')}
         </output>
       </dialog>
     </>

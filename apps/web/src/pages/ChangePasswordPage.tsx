@@ -3,6 +3,7 @@ import { useValidatedForm } from '../api/form.js';
 import { useChangePassword } from '../api/session.js';
 import { AccountForm } from '../components/AccountForm.js';
 import { Field } from '../components/Field.js';
+import { t } from '../i18n.js';
 
 interface Props {
   temporary?: boolean;
@@ -15,10 +16,10 @@ export function ChangePasswordPage({ temporary, onChanged }: Props) {
 
   return (
     <AccountForm
-      title="Change your password"
+      title={t('account.changeTitle')}
       embedded={!temporary}
-      intro={temporary && 'Replace your temporary password before you continue.'}
-      submitLabel="Change password"
+      intro={temporary && t('account.changeIntro')}
+      submitLabel={t('account.change')}
       pending={changePassword.isPending}
       error={changePassword.error}
       onSubmit={(values) => {
@@ -27,7 +28,7 @@ export function ChangePasswordPage({ temporary, onChanged }: Props) {
       }}
     >
       <Field
-        label={temporary ? 'Temporary password' : 'Current password'}
+        label={temporary ? t('account.temporaryPassword') : t('account.currentPassword')}
         name="currentPassword"
         type="password"
         autoComplete="current-password"
@@ -35,12 +36,12 @@ export function ChangePasswordPage({ temporary, onChanged }: Props) {
         error={errors.currentPassword}
       />
       <Field
-        label="New password"
+        label={t('account.newPassword')}
         name="newPassword"
         type="password"
         autoComplete="new-password"
         required
-        hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        hint={t('common.passwordHint', { count: PASSWORD_MIN_LENGTH })}
         error={errors.newPassword}
       />
     </AccountForm>

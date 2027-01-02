@@ -4,6 +4,7 @@ import { useUpdateItem } from '../api/items.js';
 import { useAssignees } from '../api/projects.js';
 import { input, secondaryButton } from '../components/styles.js';
 import { PRIORITY_NAMES } from './labels.js';
+import { t } from '../i18n.js';
 
 interface Props {
   keys: string[];
@@ -26,7 +27,7 @@ export function BulkEdit({ keys, project, onClear }: Props) {
       try {
         await update.mutateAsync({ key, changes });
       } catch (error) {
-        const reason = error instanceof Error ? error.message : 'Not saved';
+        const reason = error instanceof Error ? error.message : t('bulk.notSaved');
         setRefused((all) => [...all, `${key}: ${reason}`]);
       }
     }
@@ -56,29 +57,29 @@ export function BulkEdit({ keys, project, onClear }: Props) {
 
   return (
     <section
-      aria-label="Change selected items"
+      aria-label={t('bulk.label')}
       className="sticky top-0 z-10 mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-accent bg-surface p-2"
     >
       <output className="text-sm font-medium">
-        {saving ? 'Saving…' : `${keys.length} selected`}
+        {saving ? t('common.saving') : t('bulk.selected', { count: keys.length })}
       </output>
       {chooser(
-        'Set status',
+        t('bulk.setStatus'),
         project.statuses.map(({ id, name }) => ({ value: id, name })),
         (statusId) => ({ statusId }),
       )}
       {chooser(
-        'Set priority',
+        t('bulk.setPriority'),
         prioritySchema.options.map((value) => ({ value, name: PRIORITY_NAMES[value] })),
         (value) => ({ priority: prioritySchema.parse(value) }),
       )}
       {chooser(
-        'Assign to',
+        t('bulk.assignTo'),
         (assignees.data ?? []).map(({ id, name }) => ({ value: id, name })),
         (id) => ({ assigneeIds: [id] }),
       )}
       <button type="button" className={secondaryButton} onClick={onClear} disabled={saving}>
-        Clear
+        {t('common.clear')}
       </button>
       {refused.length > 0 && (
         <ul role="alert" className="w-full text-sm text-danger">

@@ -8,6 +8,7 @@ import {
   type Sprint,
 } from '@workcharter/shared';
 import { PRIORITY_NAMES, typeName } from './labels.js';
+import { t } from '../i18n.js';
 
 /*
  * A view is the query string of the project page: layout, sort, group and one entry per
@@ -44,54 +45,58 @@ export function properties(
   return [
     {
       id: 'q',
-      label: 'Text',
+      label: t('properties.text'),
       values: (item) => [`${item.key} ${item.title}`],
     },
     {
       id: 'type',
-      label: 'Type',
+      label: t('common.type'),
       values: (item) => [item.type],
       choices: types.map((value) => ({ value, label: typeName(value) })),
     },
     {
       id: 'status',
-      label: 'Status',
+      label: t('common.status'),
       values: (item) => [item.statusId],
       choices: project.statuses.map(({ id, name }) => ({ value: id, label: name })),
     },
     {
       id: 'priority',
-      label: 'Priority',
+      label: t('common.priority'),
       values: (item) => [item.priority],
       choices: choices(PRIORITY_NAMES, prioritySchema.options),
     },
     {
       id: 'assignee',
-      label: 'Assignee',
+      label: t('properties.assignee'),
       values: (item) => item.assignees.map(({ id }) => id),
       choices: [...people].map(([value, label]) => ({ value, label })),
     },
     {
       id: 'label',
-      label: 'Label',
+      label: t('properties.label'),
       values: (item) => item.labels,
       choices: labels.map((value) => ({ value, label: value })),
     },
     {
       id: 'start',
-      label: 'Start date',
+      label: t('common.startDate'),
       values: (item) => (item.startDate ? [item.startDate] : []),
     },
-    { id: 'due', label: 'Due date', values: (item) => (item.dueDate ? [item.dueDate] : []) },
+    {
+      id: 'due',
+      label: t('common.dueDate'),
+      values: (item) => (item.dueDate ? [item.dueDate] : []),
+    },
     {
       id: 'sprint',
-      label: 'Sprint',
+      label: t('common.sprint'),
       values: (item) => (item.sprintId ? [item.sprintId] : []),
       choices: sprints.map(({ id, name }) => ({ value: id, label: name })),
     },
     {
       id: 'points',
-      label: 'Points',
+      label: t('properties.points'),
       values: (item) => (item.points === null ? [] : [String(item.points)]),
     },
     ...project.fields.map((field) => customProperty(field, people)),
@@ -111,8 +116,8 @@ function customProperty(field: Field, people: Map<string, string>): Property {
     return {
       ...property,
       choices: [
-        { value: 'true', label: 'Yes' },
-        { value: 'false', label: 'No' },
+        { value: 'true', label: t('properties.yes') },
+        { value: 'false', label: t('properties.no') },
       ],
     };
   }
@@ -154,7 +159,7 @@ export function applyView(
 
   const by =
     view.get('sort') === 'title'
-      ? { id: 'title', label: 'Title', values: (item: ItemSummary) => [item.title] }
+      ? { id: 'title', label: t('common.title'), values: (item: ItemSummary) => [item.title] }
       : all.find((property) => property.id === view.get('sort'));
   if (!by) return found;
 
@@ -184,7 +189,11 @@ export function groupBy(items: ItemSummary[], property: Property): Group[] {
   const rest = items.filter((item) => property.values(item).length === 0);
   return [
     ...groups,
-    { value: '', label: `No ${property.label.toLowerCase()}`, items: rest },
+    {
+      value: '',
+      label: t('properties.without', { property: property.label.toLowerCase() }),
+      items: rest,
+    },
   ].filter((group) => group.items.length > 0);
 }
 

@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router';
 import { useProjects } from '../api/projects.js';
 import { useMe } from '../api/session.js';
-import { chooseTheme, THEMES } from './theme.js';
+import { chooseTheme } from './theme.js';
+import { t } from '../i18n.js';
 
 export interface Command {
   name: string;
@@ -16,22 +17,25 @@ export function useCommands(query: string): Command[] {
   const go = (path: string) => () => void navigate(path);
 
   const all: Command[] = [
-    { name: 'Go to Home', run: go('/') },
-    { name: 'Go to Notifications', run: go('/notifications') },
+    { name: t('commands.home'), run: go('/') },
+    { name: t('commands.notifications'), run: go('/notifications') },
     ...(me.data?.role === 'ADMIN'
       ? [
-          { name: 'Go to People', run: go('/people') },
-          { name: 'Go to Item types', run: go('/item-types') },
+          { name: t('commands.people'), run: go('/people') },
+          { name: t('commands.itemTypes'), run: go('/item-types') },
         ]
       : []),
     ...(projects.data ?? []).flatMap(({ key, name }) => [
-      { name: `Open ${name}`, run: go(`/projects/${key}`) },
-      { name: `Open ${name} board`, run: go(`/projects/${key}?layout=board`) },
-      { name: `Open ${name} backlog and sprints`, run: go(`/projects/${key}/sprints`) },
-      { name: `Open ${name} reports`, run: go(`/projects/${key}/reports`) },
+      { name: t('commands.open', { project: name }), run: go(`/projects/${key}`) },
+      {
+        name: t('commands.openBoard', { project: name }),
+        run: go(`/projects/${key}?layout=board`),
+      },
+      { name: t('commands.openSprints', { project: name }), run: go(`/projects/${key}/sprints`) },
+      { name: t('commands.openReports', { project: name }), run: go(`/projects/${key}/reports`) },
     ]),
-    ...Object.entries(THEMES).map(([value, name]) => ({
-      name: `Use ${name.toLowerCase()} theme`,
+    ...(['system', 'light', 'dark'] as const).map((value) => ({
+      name: t(`commands.theme_${value}`),
       run: () => chooseTheme(value),
     })),
   ];
