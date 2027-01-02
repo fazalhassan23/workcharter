@@ -54,9 +54,24 @@ Repeated with the server and PostgreSQL held to two cores, the load of the small
 size (50 people), every kind of request stayed under 120 ms at the 95th percentile. The list
 and the board of a project with 500 items showed in about half a second on the same machine.
 Both are within the targets (reads under 300 ms, writes under 500 ms, a board within 2 s).
-With 200 people at the same pace (about 190 requests a second) nothing failed, but the
-targets were missed: reads took up to 540 ms and writes up to 770 ms at the 95th
-percentile, on four cores that also ran the load itself. The server runs on one core, which
-was busy more than nine tenths of the time, mostly in the database library and in freeing
-memory. Serving that many at that pace needs that cost brought down, or more than one
-server process, which live updates do not support yet.
+With 200 people at the same pace (about 190 requests a second) on four cores, every kind
+of request stayed under 100 ms at the 95th percentile. An earlier run had missed the targets
+there; it did not happen again in repeated runs.
+
+That load leaves out live updates, which matter more: when a project changes, every browser
+showing it asks for it again. Measured with 200 people each keeping a board of 500 items
+open, ten to a project, loading the server in the same way:
+
+| Each person acts | Typical request | Slowest 5% begin at   |
+| ---------------- | --------------- | --------------------- |
+| every 10 seconds | 10 ms           | 0.2 to 1.0 s          |
+| every 5 seconds  | 10 to 20 ms     | 0.1 to 0.7 s          |
+| every 2 seconds  | 100 ms          | 0.3 to 1.0 s          |
+| every second     | 0.7 s           | 0.6 to 1.1 s, no room |
+
+Nothing failed. The targets for the slowest 5% (reads 300 ms, writes 500 ms) are met in
+some runs and missed in others, because everyone on a project reloads at the same moment.
+Before pages were shared between those who ask together, and before updates were limited,
+the same load kept the server busy at every 5 seconds with most requests taking over a
+quarter of a second, and projects of 5,000 items took several seconds. Sending only what
+changed, instead of reloading the board, is what would remove the rest.

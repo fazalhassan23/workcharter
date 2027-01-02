@@ -20,6 +20,7 @@ import { itemInclude, summaryInclude, toItem, toRef, toSummary } from './item-re
 import { recordSnapshots } from '../sprints/snapshots.js';
 import { findInProject, liveItem, lockProject, parseItemKey } from './lookup.js';
 import { placementProblem } from './placement.js';
+import { SharedPages } from './shared-pages.js';
 
 /** Items that stand on their own in a project, which is all but sub-items. */
 const notSubItem: Prisma.ItemWhereInput = {
@@ -31,16 +32,22 @@ export class ItemsService {
   constructor(
     private readonly database: DatabaseService,
     private readonly access: ProjectAccess,
+    private readonly pages: SharedPages,
   ) {}
 
   /** A page of the project in manual order, starting after the item with that key. */
   async list(user: User, projectKey: string, after?: string): Promise<ItemPage> {
     const { project } = await this.access.find(user, projectKey);
+    // what a page holds is the same for everyone who may see the project
+    return this.pages.read(project.key, after ?? '', () => this.readPage(project.id, after));
+  }
+
+  private async readPage(projectId: string, after?: string): Promise<ItemPage> {
     const items = await this.database.client.item.findMany({
       where: {
-        projectId: project.id,
+        projectId,
         deletedAt: null,
-        AND: [notSubItem, after ? await this.after(project.id, after) : {}],
+        AND: [notSubItem, after ? await this.after(projectId, after) : {}],
       },
       include: summaryInclude,
       orderBy: [{ position: 'asc' }, { number: 'asc' }],

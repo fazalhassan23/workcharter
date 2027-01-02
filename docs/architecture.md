@@ -46,6 +46,9 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   permission checks decide what each person sees. Because every viewer asks again, the
   server sends at most one update a second for a project, and a browser fetches one round
   at a time, and not at all while its tab is hidden.
+- A page of a project's items is the same for everyone who may see the project, so requests
+  that arrive while it is being read share that reading. Each is still checked for access
+  first, and nothing is cached afterwards.
 - A project's items are sent a page at a time, and the browser fetches all the pages before
   filtering and sorting them. A view is the query string of the project page, which is also
   what a saved view stores.
