@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: a sprint with a very long name no longer makes a phone scroll sideways.
+
 - Fixed: east of London, a new sprint could offer yesterday as its start date in the
   early morning.
 - Keyboard and screen reader: a "Skip to content" link, browser tabs named after the page,
