@@ -11,8 +11,13 @@ import type { Server, Socket } from 'socket.io';
 import { Public } from '../auth/decorators.js';
 import { SessionService } from '../auth/session.service.js';
 import { ProjectAccess } from '../projects/access.service.js';
+import { coalesce } from './coalesce.js';
 
 const room = (projectKey: string) => `project:${projectKey}`;
+
+// every message makes each viewer ask for the project again, and other browsers still
+// have to show a change within two seconds
+const WINDOW_MS = 1000;
 
 /**
  * Tells browsers that a project changed, so that they ask for it again. The message
@@ -48,7 +53,7 @@ export class LiveGateway {
     return true;
   }
 
-  changed(projectKey: string): void {
+  readonly changed = coalesce((projectKey) => {
     this.server.to(room(projectKey)).emit('changed');
-  }
+  }, WINDOW_MS);
 }
