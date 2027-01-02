@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import type { Project } from '@workcharter/shared';
 import { NavLink } from 'react-router';
 import { tab } from '../components/styles.js';
@@ -5,6 +6,7 @@ import { t } from '../i18n.js';
 
 /** The same title and tabs on every page of a project. */
 export function ProjectHeader({ project, page }: { project: Project; page?: string }) {
+  useTitle(page ? `${page} · ${project.name}` : project.name);
   const base = `/projects/${project.key}`;
 
   return (

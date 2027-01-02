@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import type { Item, Project } from '@workcharter/shared';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -45,6 +46,7 @@ function ItemDetails({ item, project }: { item: Item; project: Project }) {
 
   const isSubItem = item.parent !== null && item.parent.type !== 'EPIC';
   const conflict = updateItem.error instanceof ApiError && updateItem.error.status === 409;
+  useTitle(`${item.key} ${item.title}`);
   const childName = item.type === 'EPIC' ? t('item.inEpic') : t('item.subItems');
 
   function remove() {

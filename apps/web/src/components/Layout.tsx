@@ -29,6 +29,17 @@ export function Layout({ me, organisationName, children }: Props) {
 
   return (
     <div className="min-h-screen md:flex">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-20 focus:rounded focus:bg-surface focus:px-3 focus:py-2 focus:shadow-lg"
+        onClick={(event) => {
+          // following the address would add a step to the browser's history
+          event.preventDefault();
+          document.getElementById('content')?.focus();
+        }}
+      >
+        {t('layout.skip')}
+      </a>
       <header className="border-line bg-surface md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0 md:overflow-y-auto md:border-r">
         <div className="flex items-center gap-2 border-b border-line px-3 py-3 md:border-b-0">
           <span className="mr-auto truncate font-semibold">{organisationName}</span>
@@ -81,7 +92,11 @@ export function Layout({ me, organisationName, children }: Props) {
           </div>
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8">
+      <main
+        id="content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 md:px-8"
+      >
         {me.role === 'ADMIN' && isExposed(window.location) && (
           <p role="alert" className="mb-4 rounded-lg bg-danger-soft px-3 py-2 text-danger">
             {t('layout.insecure')}

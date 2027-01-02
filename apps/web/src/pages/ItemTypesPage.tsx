@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import { createTypeSchema } from '@workcharter/shared';
 import type { FormEvent } from 'react';
 import { useValidatedForm } from '../api/form.js';
@@ -8,6 +9,7 @@ import { button, secondaryButton } from '../components/styles.js';
 import { t } from '../i18n.js';
 
 export function ItemTypesPage() {
+  useTitle(t('layout.itemTypes'));
   const types = useCustomTypes();
   const create = useCreateType();
   const remove = useDeleteType();

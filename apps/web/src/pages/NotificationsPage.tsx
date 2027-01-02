@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import { useMarkRead, useNotifications } from '../api/notifications.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
@@ -5,6 +6,7 @@ import { secondaryButton } from '../components/styles.js';
 import { t } from '../i18n.js';
 
 export function NotificationsPage() {
+  useTitle(t('layout.notifications'));
   const notifications = useNotifications();
   const markRead = useMarkRead();
 

@@ -1,3 +1,4 @@
+import { useTitle } from './useTitle.js';
 import type { FormEvent, ReactNode } from 'react';
 import { ErrorMessage } from './ErrorMessage.js';
 import { button } from './styles.js';
@@ -27,6 +28,7 @@ export function AccountForm(props: Props) {
     props.onSubmit(values);
   }
 
+  useTitle(props.title);
   return (
     <Wrapper className="mx-auto max-w-md px-4 py-12">
       <h1 className="text-2xl font-semibold">{props.title}</h1>

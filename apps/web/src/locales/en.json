@@ -40,6 +40,7 @@
     "tooManyAttempts": "Too many attempts. Wait a minute and try again."
   },
   "layout": {
+    "skip": "Skip to content",
     "menu": "Menu",
     "main": "Main",
     "home": "Home",
