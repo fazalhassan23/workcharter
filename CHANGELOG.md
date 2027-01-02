@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: east of London, a new sprint could offer yesterday as its start date in the
+  early morning.
 - Keyboard and screen reader: a "Skip to content" link, browser tabs named after the page,
   and the focus stays with an item that is renamed or moved.
 - Busy projects no longer make every open browser reload over and over, and the server

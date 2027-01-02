@@ -12,8 +12,10 @@ export function burndown(snapshots: Snapshot[], first: string, last: string): Bu
   const days: BurndownDay[] = [];
   const latest = new Map<string, Snapshot>();
   let next = 0;
+  // a sprint can start on a date that UTC has not reached yet, and still has its first day
+  const end = last < first ? first : last;
 
-  for (let day = new Date(first); day <= new Date(last); day.setUTCDate(day.getUTCDate() + 1)) {
+  for (let day = new Date(first); day <= new Date(end); day.setUTCDate(day.getUTCDate() + 1)) {
     const date = day.toISOString().slice(0, 10);
     for (; next < snapshots.length; next++) {
       const snapshot = snapshots[next];

@@ -12,6 +12,7 @@ import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, secondaryButton } from '../components/styles.js';
 import { t } from '../i18n.js';
+import { day } from './day.js';
 
 export function NewSprintForm({ projectKey }: { projectKey: string }) {
   const create = useCreateSprint(projectKey);
@@ -48,9 +49,6 @@ export function SprintControls(props: Props) {
   return props.sprint.state === 'ACTIVE' ? <Close {...props} /> : <Start {...props} />;
 }
 
-const day = (offset: number) =>
-  new Date(Date.now() + offset * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-
 function Start({ projectKey, sprint }: Props) {
   const start = useStartSprint(projectKey);
   const remove = useDeleteSprint(projectKey);
@@ -68,7 +66,7 @@ function Start({ projectKey, sprint }: Props) {
         label={t('common.startDate')}
         name="startDate"
         type="date"
-        defaultValue={day(0)}
+        defaultValue={day()}
         error={errors.startDate}
       />
       <Field

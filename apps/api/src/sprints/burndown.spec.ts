@@ -29,4 +29,10 @@ describe('burndown', () => {
 
     expect(first).toEqual({ date: '2027-01-04', scope: 2, remaining: 2 });
   });
+
+  it('shows the first day of a sprint that starts ahead of UTC', () => {
+    const days = burndown([at('a', '2027-01-03', 2, 2)], '2027-01-04', '2027-01-03');
+
+    expect(days).toEqual([{ date: '2027-01-04', scope: 2, remaining: 2 }]);
+  });
 });
