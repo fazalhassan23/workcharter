@@ -6,9 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { PRIORITY_NAMES, typeName } from './labels.js';
 import { t } from '../i18n.js';
-
-// the day where the person is, written the way due dates are
-const today = () => new Date().toLocaleDateString('en-CA');
+import { day } from './day.js';
 
 export function MyWork() {
   const work = useQuery({
@@ -38,9 +36,9 @@ export function MyWork() {
                   t('myWork.priority', { priority: PRIORITY_NAMES[item.priority] }),
                 ].join(' · ')}
                 {item.dueDate && (
-                  <span className={item.dueDate < today() ? 'font-medium text-danger' : ''}>
+                  <span className={item.dueDate < day() ? 'font-medium text-danger' : ''}>
                     {' · '}
-                    {t(item.dueDate < today() ? 'myWork.overdue' : 'myWork.due', {
+                    {t(item.dueDate < day() ? 'myWork.overdue' : 'myWork.due', {
                       date: item.dueDate,
                     })}
                   </span>
