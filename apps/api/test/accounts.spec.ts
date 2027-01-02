@@ -21,7 +21,11 @@ describe('setup and accounts', () => {
 
   async function signIn(email: string, password: string) {
     const session = browser();
-    await session.post('/api/v1/auth/login').send({ email, password }).expect(200);
+    await session
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', fromNewAddress())
+      .send({ email, password })
+      .expect(200);
     return session;
   }
 
@@ -39,6 +43,7 @@ describe('setup and accounts', () => {
     const session = await signIn(email, temporaryPassword);
     await session
       .post('/api/v1/auth/change-password')
+      .set('X-Forwarded-For', fromNewAddress())
       .send({ currentPassword: temporaryPassword, newPassword: NEW_PASSWORD })
       .expect(200);
     return { user, session };
@@ -209,6 +214,20 @@ describe('setup and accounts', () => {
     await session.post('/api/v1/auth/logout').expect(204);
 
     await session.get('/api/v1/auth/me').expect(401);
+  });
+
+  it('limits each account on its own, however many share its address', async () => {
+    const office = fromNewAddress();
+    const { session: busy } = await signedInUser('busy@example.com');
+    const { session: colleague } = await signedInUser('colleague@example.com');
+    const ask = (who: typeof busy) => who.get('/api/v1/auth/me').set('X-Forwarded-For', office);
+
+    for (let i = 0; i < 600; i++) await ask(busy).expect(200);
+
+    await ask(busy).expect(429);
+    await ask(colleague).expect(200);
+    // and moving to another address does not give a fresh allowance
+    await busy.get('/api/v1/auth/me').set('X-Forwarded-For', fromNewAddress()).expect(429);
   });
 
   it('keeps at least one active admin', async () => {
