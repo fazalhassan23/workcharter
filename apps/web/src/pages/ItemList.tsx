@@ -1,3 +1,4 @@
+import { useKeptFocus } from '../components/useKeptFocus.js';
 import type { ItemSummary, Project } from '@workcharter/shared';
 import { type DragEvent, type ReactNode, useState } from 'react';
 import { useMoveItem, useUpdateItem } from '../api/items.js';
@@ -22,6 +23,7 @@ interface Props {
 export function ItemList({ items, project, order }: Props) {
   const { part, more } = usePart(items, 100);
   const move = useMoveItem();
+  const keepFocus = useKeptFocus(items);
   const [dragged, setDragged] = useState<string | null>(null);
   // a draggable row would take over selecting text in a field inside it
   const [inField, setInField] = useState(false);
@@ -42,6 +44,7 @@ export function ItemList({ items, project, order }: Props) {
     const position = (wanted: string) => reorder.findIndex((item) => item.key === wanted);
     // going down lands after the row it is dropped on, going up lands before it
     const down = position(key) < position(target.key);
+    keepFocus();
     move.mutate({ key, afterKey: down ? target.key : keyBefore(reorder, key, target.key) });
   }
 

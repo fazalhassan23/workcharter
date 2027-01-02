@@ -1,3 +1,4 @@
+import { useKeptFocus } from '../components/useKeptFocus.js';
 import type { ItemSummary, Project } from '@workcharter/shared';
 import { type DragEvent, type ReactNode, useState } from 'react';
 import { useMoveItem } from '../api/items.js';
@@ -26,8 +27,10 @@ export function Board({ project, items, order, manual }: Props) {
   const move = useMoveItem();
   const [dragged, setDragged] = useState<ItemSummary | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  const keepFocus = useKeptFocus(items);
 
   function place(item: ItemSummary, statusId: string, afterKey: string | null) {
+    keepFocus();
     move.mutate({
       key: item.key,
       statusId: statusId === item.statusId ? undefined : statusId,

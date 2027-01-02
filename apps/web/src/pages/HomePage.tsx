@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import type { User } from '@workcharter/shared';
 import { Link } from 'react-router';
 import { useProjects, useSpaces } from '../api/projects.js';
@@ -12,6 +13,7 @@ export function HomePage({ me }: { me: User }) {
   const projects = useProjects();
   const canCreate = me.role !== 'GUEST';
 
+  useTitle(t('layout.home'));
   return (
     <>
       <h1 className="text-2xl font-semibold">{t('home.welcome', { name: me.name })}</h1>

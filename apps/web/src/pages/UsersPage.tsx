@@ -1,3 +1,4 @@
+import { useTitle } from '../components/useTitle.js';
 import type { IssuedPassword, User } from '@workcharter/shared';
 import { useState } from 'react';
 import { useUsers } from '../api/users.js';
@@ -8,6 +9,7 @@ import { UserRow } from './UserRow.js';
 import { t } from '../i18n.js';
 
 export function UsersPage({ me }: { me: User }) {
+  useTitle(t('layout.people'));
   const users = useUsers();
   const [issued, setIssued] = useState<IssuedPassword | null>(null);
 

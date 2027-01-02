@@ -15,8 +15,14 @@ export function InlineTitle({ item, canEdit, onRename }: Props) {
   const [editing, setEditing] = useState(false);
   const field = useRef<HTMLInputElement>(null);
 
+  const rename = useRef<HTMLButtonElement>(null);
+  // set when a key ends the renaming, as the field it came from is about to be removed
+  const returning = useRef(false);
+
   useEffect(() => {
     if (editing) field.current?.select();
+    else if (returning.current) rename.current?.focus();
+    returning.current = false;
   }, [editing]);
 
   function finish(save: boolean) {
@@ -29,6 +35,7 @@ export function InlineTitle({ item, canEdit, onRename }: Props) {
     if (event.key !== 'Enter' && event.key !== 'Escape') return;
     // in the panel, Escape would otherwise close the whole panel
     event.preventDefault();
+    returning.current = true;
     finish(event.key === 'Enter');
   }
 
@@ -53,6 +60,7 @@ export function InlineTitle({ item, canEdit, onRename }: Props) {
       </ItemLink>
       {canEdit && (
         <button
+          ref={rename}
           type="button"
           className={`${quiet} ${reveal} ml-1 py-0! text-muted`}
           aria-label={t('list.rename', { key: item.key })}
