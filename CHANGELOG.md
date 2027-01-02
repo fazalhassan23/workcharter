@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Busy projects no longer make every open browser reload over and over.
 - Fixed: server errors from a null character or a year 0000 date, and a page that stayed
   open after its session had run out.
 - The home page lists the open items assigned to you, the soonest due first.

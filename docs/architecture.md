@@ -43,7 +43,9 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
 - Accounts are created by an admin. There is no public sign-up and no default password.
 - No telemetry.
 - A live update says only that a project changed. Browsers then ask again, so the usual
-  permission checks decide what each person sees.
+  permission checks decide what each person sees. Because every viewer asks again, the
+  server sends at most one update a second for a project, and a browser fetches one round
+  at a time, and not at all while its tab is hidden.
 - A project's items are sent a page at a time, and the browser fetches all the pages before
   filtering and sorting them. A view is the query string of the project page, which is also
   what a saved view stores.
