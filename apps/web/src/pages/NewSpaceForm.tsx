@@ -5,6 +5,7 @@ import { useCreateSpace } from '../api/projects.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function NewSpaceForm() {
   const createSpace = useCreateSpace();
@@ -21,15 +22,15 @@ export function NewSpaceForm() {
     <form className="max-w-sm space-y-3" onSubmit={submit} noValidate>
       <ErrorMessage error={createSpace.error} />
       <Field
-        label="Space name"
+        label={t('space.name')}
         name="name"
         autoComplete="off"
-        hint="A department, team or product that holds projects"
+        hint={t('space.hint')}
         required
         error={errors.name}
       />
       <button type="submit" className={secondaryButton} disabled={createSpace.isPending}>
-        Create space
+        {t('space.create')}
       </button>
     </form>
   );

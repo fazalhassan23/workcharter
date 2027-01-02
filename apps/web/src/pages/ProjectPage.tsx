@@ -14,6 +14,7 @@ import { ItemList } from './ItemList.js';
 import { QuickAdd } from './QuickAdd.js';
 import { applyView, groupBy, properties, type Property } from './view.js';
 import { ViewBar } from './ViewBar.js';
+import { t } from '../i18n.js';
 
 export function ProjectPage() {
   const { key = '' } = useParams();
@@ -21,7 +22,7 @@ export function ProjectPage() {
   useLiveUpdates(key);
 
   if (project.error) return <ErrorMessage error={project.error} />;
-  if (!project.data) return <p>Loading…</p>;
+  if (!project.data) return <p>{t('common.loading')}</p>;
 
   return (
     <>
@@ -29,7 +30,7 @@ export function ProjectPage() {
 
       {project.data.canEdit && (
         <div className="mt-6">
-          <QuickAdd projectKey={key} label="New item title" />
+          <QuickAdd projectKey={key} label={t('project.newItemTitle')} />
         </div>
       )}
 
@@ -62,13 +63,13 @@ function Items({ project }: { project: Project }) {
         canSave={project.canEdit}
       />
 
-      <h2 className="mt-6 text-lg font-medium">Items</h2>
+      <h2 className="mt-6 text-lg font-medium">{t('common.items')}</h2>
       <ErrorMessage error={items.error} />
-      {items.isPending && <p>Loading…</p>}
-      {items.loadingMore && <output className="block text-sm">Loading more items…</output>}
+      {items.isPending && <p>{t('common.loading')}</p>}
+      {items.loadingMore && <output className="block text-sm">{t('common.loadingMore')}</output>}
       {items.data && shown.length === 0 && (
         <p className="text-muted">
-          {items.data.length === 0 ? 'Nothing here yet.' : 'Nothing matches these filters.'}
+          {items.data.length === 0 ? t('project.empty') : t('project.noMatches')}
         </p>
       )}
       {view.get('layout') === 'board' ? (

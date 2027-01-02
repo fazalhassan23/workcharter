@@ -4,6 +4,7 @@ import { useValidatedForm } from '../api/form.js';
 import { useCreateItem, useUpdateItem } from '../api/items.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { input, quiet } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 /** Adds tasks where the person is looking: at the foot of a column or group. */
 export function AddInStatus({ projectKey, status }: { projectKey: string; status: Status }) {
@@ -42,7 +43,9 @@ export function AddInStatus({ projectKey, status }: { projectKey: string; status
   if (!open) {
     return (
       <button type="button" className={`${quiet} mt-1 text-muted`} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">+ </span>Add item <span className="sr-only">to {status.name}</span>
+        <span aria-hidden="true">+ </span>
+        {t('addInStatus.button')}{' '}
+        <span className="sr-only">{t('addInStatus.toStatus', { status: status.name })}</span>
       </button>
     );
   }
@@ -53,9 +56,9 @@ export function AddInStatus({ projectKey, status }: { projectKey: string; status
       <input
         ref={field}
         name="title"
-        aria-label={`New item in ${status.name}`}
+        aria-label={t('addInStatus.label', { status: status.name })}
         aria-invalid={errors.title ? true : undefined}
-        placeholder="Title, then Enter"
+        placeholder={t('addInStatus.placeholder')}
         autoComplete="off"
         className={`${input} text-sm`}
         onKeyDown={(event) => {

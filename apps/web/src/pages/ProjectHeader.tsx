@@ -1,6 +1,7 @@
 import type { Project } from '@workcharter/shared';
 import { NavLink } from 'react-router';
 import { tab } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 /** The same title and tabs on every page of a project. */
 export function ProjectHeader({ project, page }: { project: Project; page?: string }) {
@@ -13,19 +14,19 @@ export function ProjectHeader({ project, page }: { project: Project; page?: stri
         {page && ` / ${project.name}`}
       </p>
       <h1 className="text-2xl font-semibold">{page ?? project.name}</h1>
-      <nav aria-label="Project" className="mt-2 flex flex-wrap gap-1">
+      <nav aria-label={t('project.nav')} className="mt-2 flex flex-wrap gap-1">
         <NavLink to={base} end className={tab}>
-          Items
+          {t('common.items')}
         </NavLink>
         <NavLink to={`${base}/sprints`} className={tab}>
-          Backlog and sprints
+          {t('common.backlogAndSprints')}
         </NavLink>
         <NavLink to={`${base}/reports`} className={tab}>
-          Reports
+          {t('common.reports')}
         </NavLink>
         {project.canManage && (
           <NavLink to={`${base}/settings`} className={tab}>
-            Project settings
+            {t('common.projectSettings')}
           </NavLink>
         )}
       </nav>

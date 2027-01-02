@@ -6,6 +6,7 @@ import { useValidatedForm } from '../api/form.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { button, input } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 interface Props {
   projectKey: string;
@@ -41,7 +42,12 @@ export function QuickAdd({ projectKey, label, parentKey, withoutEpics }: Props) 
           autoComplete="off"
           className={`${input} min-w-48 flex-1 w-auto!`}
         />
-        <select name="type" aria-label="Type" defaultValue="TASK" className={`${input} w-auto!`}>
+        <select
+          name="type"
+          aria-label={t('common.type')}
+          defaultValue="TASK"
+          className={`${input} w-auto!`}
+        >
           {types.map(({ value, label: name }) => (
             <option key={value} value={value}>
               {name}
@@ -49,7 +55,7 @@ export function QuickAdd({ projectKey, label, parentKey, withoutEpics }: Props) 
           ))}
         </select>
         <button type="submit" className={button} disabled={createItem.isPending}>
-          Add
+          {t('common.add')}
         </button>
       </div>
       {errors.title && <p className="text-sm text-danger">{errors.title}</p>}
@@ -57,7 +63,7 @@ export function QuickAdd({ projectKey, label, parentKey, withoutEpics }: Props) 
       <output className="block text-sm text-muted">
         {createItem.data && (
           <>
-            Added{' '}
+            {t('quickAdd.added')}{' '}
             <ItemLink itemKey={createItem.data.key} className="underline">
               {createItem.data.key}: {createItem.data.title}
             </ItemLink>

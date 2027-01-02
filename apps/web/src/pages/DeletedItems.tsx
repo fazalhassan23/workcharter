@@ -2,6 +2,7 @@ import { RESTORE_DAYS } from '@workcharter/shared';
 import { useDeletedItems, useRestoreItem } from '../api/items.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function DeletedItems({ projectKey }: { projectKey: string }) {
   const deleted = useDeletedItems(projectKey);
@@ -10,8 +11,8 @@ export function DeletedItems({ projectKey }: { projectKey: string }) {
 
   return (
     <details className="mt-8">
-      <summary className="cursor-pointer font-medium">Deleted items</summary>
-      <p className="mt-2 text-sm text-muted">These can be restored for {RESTORE_DAYS} days.</p>
+      <summary className="cursor-pointer font-medium">{t('deleted.heading')}</summary>
+      <p className="mt-2 text-sm text-muted">{t('deleted.restorable', { count: RESTORE_DAYS })}</p>
       <ErrorMessage error={restore.error} />
       <ul className="divide-y divide-line">
         {deleted.data.map((item) => (
@@ -25,7 +26,8 @@ export function DeletedItems({ projectKey }: { projectKey: string }) {
               disabled={restore.isPending}
               onClick={() => restore.mutate(item.key)}
             >
-              Restore<span className="sr-only"> {item.key}</span>
+              {t('deleted.restore')}
+              <span className="sr-only"> {item.key}</span>
             </button>
           </li>
         ))}

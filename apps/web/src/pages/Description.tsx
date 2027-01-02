@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Markdown } from '../components/Markdown.js';
 import { input, secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 /** Reads as formatted text until someone chooses to change it. */
 export function Description({ text, canEdit }: { text: string; canEdit: boolean }) {
@@ -11,11 +12,11 @@ export function Description({ text, canEdit }: { text: string; canEdit: boolean 
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
         <label htmlFor={id} className="font-medium">
-          Description
+          {t('description.label')}
         </label>
         {!editing && canEdit && (
           <button type="button" className={secondaryButton} onClick={() => setEditing(true)}>
-            Edit description
+            {t('description.edit')}
           </button>
         )}
       </div>
@@ -31,7 +32,7 @@ export function Description({ text, canEdit }: { text: string; canEdit: boolean 
         aria-describedby={`${id}-hint`}
       />
       <p id={`${id}-hint`} className="text-sm text-muted" hidden={!editing}>
-        Markdown works: **bold**, - lists, [links](https://…)
+        {t('description.markdownHint')}
       </p>
     </div>
   );

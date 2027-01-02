@@ -5,6 +5,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { MyWork } from './MyWork.js';
 import { NewProjectForm } from './NewProjectForm.js';
 import { NewSpaceForm } from './NewSpaceForm.js';
+import { t } from '../i18n.js';
 
 export function HomePage({ me }: { me: User }) {
   const spaces = useSpaces();
@@ -13,13 +14,13 @@ export function HomePage({ me }: { me: User }) {
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Welcome, {me.name}</h1>
+      <h1 className="text-2xl font-semibold">{t('home.welcome', { name: me.name })}</h1>
       <MyWork />
       <ErrorMessage error={spaces.error ?? projects.error} />
-      {(spaces.isPending || projects.isPending) && <p className="mt-4">Loading…</p>}
+      {(spaces.isPending || projects.isPending) && <p className="mt-4">{t('common.loading')}</p>}
       {spaces.data?.length === 0 && (
         <p className="mt-4 text-muted">
-          {canCreate ? 'Create a space to start your first project.' : 'No projects yet.'}
+          {canCreate ? t('home.createSpaceFirst') : t('home.noProjects')}
         </p>
       )}
 
@@ -45,11 +46,11 @@ export function HomePage({ me }: { me: User }) {
         <>
           {spaces.data && spaces.data.length > 0 && (
             <>
-              <h2 className="mt-10 mb-3 text-lg font-medium">New project</h2>
+              <h2 className="mt-10 mb-3 text-lg font-medium">{t('home.newProject')}</h2>
               <NewProjectForm spaces={spaces.data} />
             </>
           )}
-          <h2 className="mt-10 mb-3 text-lg font-medium">New space</h2>
+          <h2 className="mt-10 mb-3 text-lg font-medium">{t('home.newSpace')}</h2>
           <NewSpaceForm />
         </>
       )}

@@ -10,6 +10,7 @@ import { typeName } from './labels.js';
 import { MoveButtons } from './MoveButtons.js';
 import { RowControls } from './RowControls.js';
 import { keyBefore } from './view.js';
+import { t } from '../i18n.js';
 
 interface Props {
   items: ItemSummary[];
@@ -121,7 +122,7 @@ function ItemRow({ item, project, ticked, onTick, children }: RowProps) {
         {project.canEdit && (
           <input
             type="checkbox"
-            aria-label={`Select ${item.key}`}
+            aria-label={t('list.select', { key: item.key })}
             className={`mr-1 size-4 ${ticked ? '' : reveal}`}
             checked={ticked}
             onChange={(event) => onTick(event.target.checked)}
@@ -138,10 +139,10 @@ function ItemRow({ item, project, ticked, onTick, children }: RowProps) {
               item.key,
               typeName(item.type),
               item.parent?.type === 'EPIC' && item.parent.title,
-              item.points !== null && `${item.points} points`,
-              total > 0 && `${done} of ${total} done`,
+              item.points !== null && t('common.points', { count: item.points }),
+              total > 0 && t('list.done', { done, total }),
               // those who can edit see these in the controls beside the title
-              !project.canEdit && item.dueDate && `due ${item.dueDate}`,
+              !project.canEdit && item.dueDate && t('list.due', { date: item.dueDate }),
               !project.canEdit && item.assignees.map(({ name }) => name).join(', '),
             ]
               .filter(Boolean)
@@ -156,7 +157,7 @@ function ItemRow({ item, project, ticked, onTick, children }: RowProps) {
           />
         )}
         <select
-          aria-label={`Status of ${item.key}`}
+          aria-label={t('list.statusOf', { key: item.key })}
           className={`${quiet} border-line! font-medium`}
           value={item.statusId}
           disabled={!project.canEdit}

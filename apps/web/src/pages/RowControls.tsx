@@ -2,6 +2,7 @@ import { type ItemSummary, prioritySchema, type UpdateItemInput } from '@workcha
 import { useAssignees } from '../api/projects.js';
 import { quiet } from '../components/styles.js';
 import { PRIORITY_NAMES } from './labels.js';
+import { t } from '../i18n.js';
 
 interface Props {
   item: ItemSummary;
@@ -26,14 +27,14 @@ export function RowControls({ item, onChange }: Props) {
         </span>
       ) : (
         <select
-          aria-label={`Assignee of ${item.key}`}
+          aria-label={t('list.assigneeOf', { key: item.key })}
           className={`${quiet} max-w-40`}
           value={first?.id ?? ''}
           onChange={(event) =>
             onChange({ assigneeIds: event.target.value ? [event.target.value] : [] })
           }
         >
-          <option value="">Nobody</option>
+          <option value="">{t('list.nobody')}</option>
           {[...people].map(([id, name]) => (
             <option key={id} value={id}>
               {name}
@@ -45,7 +46,7 @@ export function RowControls({ item, onChange }: Props) {
         // refilled when someone else changes it
         key={item.dueDate}
         type="date"
-        aria-label={`Due date of ${item.key}`}
+        aria-label={t('list.dueDateOf', { key: item.key })}
         className={quiet}
         defaultValue={item.dueDate ?? ''}
         onKeyDown={(event) => {
@@ -60,7 +61,7 @@ export function RowControls({ item, onChange }: Props) {
         }}
       />
       <select
-        aria-label={`Priority of ${item.key}`}
+        aria-label={t('list.priorityOf', { key: item.key })}
         className={quiet}
         value={item.priority}
         onChange={(event) => onChange({ priority: prioritySchema.parse(event.target.value) })}

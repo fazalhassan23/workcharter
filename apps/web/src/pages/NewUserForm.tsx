@@ -6,6 +6,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { button, input } from '../components/styles.js';
 import { ROLE_NAMES } from './roles.js';
+import { t } from '../i18n.js';
 
 export function NewUserForm({ onCreated }: { onCreated: (issued: IssuedPassword) => void }) {
   const createUser = useCreateUser();
@@ -30,9 +31,15 @@ export function NewUserForm({ onCreated }: { onCreated: (issued: IssuedPassword)
     <form className="space-y-4" onSubmit={submit} noValidate>
       <ErrorMessage error={createUser.error} />
       <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto]">
-        <Field label="Name" name="name" autoComplete="off" required error={errors.name} />
         <Field
-          label="Email address"
+          label={t('common.name')}
+          name="name"
+          autoComplete="off"
+          required
+          error={errors.name}
+        />
+        <Field
+          label={t('common.emailAddress')}
           name="email"
           type="email"
           autoComplete="off"
@@ -41,7 +48,7 @@ export function NewUserForm({ onCreated }: { onCreated: (issued: IssuedPassword)
         />
         <div>
           <label htmlFor={roleId} className="mb-1 block font-medium">
-            Role
+            {t('people.role')}
           </label>
           <select id={roleId} name="role" className={input} defaultValue="MEMBER">
             {roleSchema.options.map((role) => (
@@ -53,7 +60,7 @@ export function NewUserForm({ onCreated }: { onCreated: (issued: IssuedPassword)
         </div>
       </div>
       <button type="submit" className={button} disabled={createUser.isPending}>
-        Create account
+        {t('people.create')}
       </button>
     </form>
   );

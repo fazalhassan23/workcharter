@@ -13,6 +13,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.109.0",
     "@workcharter/shared": "workspace:*",
+    "i18next": "^27.2.17",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",

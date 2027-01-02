@@ -1,4 +1,5 @@
 import { quiet } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 interface Props {
   itemKey: string;
@@ -13,7 +14,7 @@ export function MoveButtons({ itemKey, onUp, onDown }: Props) {
       <button
         type="button"
         className={quiet}
-        aria-label={`Move ${itemKey} up`}
+        aria-label={t('common.moveUp', { name: itemKey })}
         disabled={!onUp}
         onClick={onUp}
       >
@@ -22,7 +23,7 @@ export function MoveButtons({ itemKey, onUp, onDown }: Props) {
       <button
         type="button"
         className={quiet}
-        aria-label={`Move ${itemKey} down`}
+        aria-label={t('common.moveDown', { name: itemKey })}
         disabled={!onDown}
         onClick={onDown}
       >

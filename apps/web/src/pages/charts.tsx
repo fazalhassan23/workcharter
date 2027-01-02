@@ -1,4 +1,5 @@
 import type { BurndownDay, Sprint } from '@workcharter/shared';
+import { t } from '../i18n.js';
 
 const WIDTH = 600;
 const HEIGHT = 240;
@@ -57,11 +58,16 @@ export function BurndownChart({ days }: { days: BurndownDay[] }) {
     <figure className="max-w-xl">
       <Legend
         entries={[
-          ['Points left', BLUE],
-          ['All points', ORANGE],
+          [t('reports.pointsLeft'), BLUE],
+          [t('reports.allPoints'), ORANGE],
         ]}
       />
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="Burndown">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="w-full"
+        role="img"
+        aria-label={t('reports.burndown')}
+      >
         <Grid top={top} />
         <polyline points={line((d) => d.scope)} fill="none" stroke={ORANGE} strokeWidth="2" />
         <polyline points={line((d) => d.remaining)} fill="none" stroke={BLUE} strokeWidth="2" />
@@ -70,7 +76,13 @@ export function BurndownChart({ days }: { days: BurndownDay[] }) {
             <circle cx={x(index)} cy={y(day.scope, top)} r="4" fill={ORANGE} />
             <circle cx={x(index)} cy={y(day.remaining, top)} r="4" fill={BLUE} />
             <rect x={x(index) - 8} y={TOP} width="16" height={HEIGHT - TOP} fill="transparent">
-              <title>{`${day.date}: ${day.remaining} of ${day.scope} points left`}</title>
+              <title>
+                {t('reports.dayTitle', {
+                  date: day.date,
+                  remaining: day.remaining,
+                  scope: day.scope,
+                })}
+              </title>
             </rect>
           </g>
         ))}
@@ -98,17 +110,32 @@ export function VelocityChart({ sprints }: { sprints: Sprint[] }) {
     <figure className="max-w-xl">
       <Legend
         entries={[
-          ['Committed', BLUE],
-          ['Completed', ORANGE],
+          [t('reports.committed'), BLUE],
+          [t('reports.completed'), ORANGE],
         ]}
       />
-      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="Velocity">
+      <svg
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="w-full"
+        role="img"
+        aria-label={t('reports.velocity')}
+      >
         <Grid top={top} />
         {sprints.map((sprint, index) => {
           const middle = LEFT + slot * (index + 0.5);
           const bars = [
-            { value: sprint.committedPoints, colour: BLUE, x: middle - 23, name: 'committed' },
-            { value: sprint.completedPoints, colour: ORANGE, x: middle + 1, name: 'completed' },
+            {
+              value: sprint.committedPoints,
+              colour: BLUE,
+              x: middle - 23,
+              name: 'committed' as const,
+            },
+            {
+              value: sprint.completedPoints,
+              colour: ORANGE,
+              x: middle + 1,
+              name: 'completed' as const,
+            },
           ];
           return (
             <g key={sprint.id}>
@@ -121,7 +148,9 @@ export function VelocityChart({ sprints }: { sprints: Sprint[] }) {
                   height={base - y(bar.value, top)}
                   fill={bar.colour}
                 >
-                  <title>{`${sprint.name}: ${bar.value} points ${bar.name}`}</title>
+                  <title>
+                    {t(`reports.${bar.name}Title`, { sprint: sprint.name, count: bar.value })}
+                  </title>
                 </rect>
               ))}
               <text x={middle} y={HEIGHT - 6} textAnchor="middle" className="fill-muted text-xs">

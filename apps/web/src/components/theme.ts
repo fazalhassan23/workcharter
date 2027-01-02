@@ -1,6 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n.js';
 
-export const THEMES = { system: 'System', light: 'Light', dark: 'Dark' };
+export const THEMES = {
+  system: t('theme.system'),
+  light: t('theme.light'),
+  dark: t('theme.dark'),
+};
 
 /** Remembered in the browser; `public/theme.js` applies it. */
 export function chooseTheme(theme: string) {

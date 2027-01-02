@@ -5,6 +5,7 @@ import { call } from '../api/client.js';
 import { ErrorMessage } from '../components/ErrorMessage.js';
 import { ItemLink } from '../components/ItemLink.js';
 import { PRIORITY_NAMES, typeName } from './labels.js';
+import { t } from '../i18n.js';
 
 // the day where the person is, written the way due dates are
 const today = () => new Date().toLocaleDateString('en-CA');
@@ -18,11 +19,9 @@ export function MyWork() {
 
   return (
     <section className="mt-6">
-      <h2 className="text-lg font-medium">My work</h2>
+      <h2 className="text-lg font-medium">{t('myWork.heading')}</h2>
       <ErrorMessage error={work.error} />
-      {work.data?.length === 0 && (
-        <p className="text-muted">Nothing is assigned to you right now.</p>
-      )}
+      {work.data?.length === 0 && <p className="text-muted">{t('myWork.empty')}</p>}
       {work.data && work.data.length > 0 && (
         <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface">
           {work.data.map((item) => (
@@ -36,12 +35,14 @@ export function MyWork() {
                   typeName(item.type),
                   item.projectName,
                   item.statusName,
-                  `${PRIORITY_NAMES[item.priority]} priority`,
+                  t('myWork.priority', { priority: PRIORITY_NAMES[item.priority] }),
                 ].join(' · ')}
                 {item.dueDate && (
                   <span className={item.dueDate < today() ? 'font-medium text-danger' : ''}>
                     {' · '}
-                    {item.dueDate < today() ? 'Overdue, was due' : 'Due'} {item.dueDate}
+                    {t(item.dueDate < today() ? 'myWork.overdue' : 'myWork.due', {
+                      date: item.dueDate,
+                    })}
                   </span>
                 )}
               </p>

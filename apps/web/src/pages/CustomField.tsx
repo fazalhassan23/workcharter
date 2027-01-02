@@ -1,6 +1,7 @@
 import type { Field as Definition, FieldValue, Person } from '@workcharter/shared';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
+import { t } from '../i18n.js';
 
 interface Props {
   field: Definition;
@@ -23,7 +24,7 @@ export function CustomField({ field, value, people, error }: Props) {
         field.type === 'PERSON' ? people : field.options.map((option) => [option, option]);
       return (
         <SelectField label={field.name} name={name} defaultValue={text} error={error}>
-          <option value="">None</option>
+          <option value="">{t('common.none')}</option>
           {choices.map(([id, label]) => (
             <option key={id} value={id}>
               {label}

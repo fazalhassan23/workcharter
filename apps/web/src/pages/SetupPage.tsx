@@ -3,6 +3,7 @@ import { useValidatedForm } from '../api/form.js';
 import { useSetup } from '../api/session.js';
 import { AccountForm } from '../components/AccountForm.js';
 import { Field } from '../components/Field.js';
+import { t } from '../i18n.js';
 
 export function SetupPage() {
   const setup = useSetup();
@@ -10,9 +11,9 @@ export function SetupPage() {
 
   return (
     <AccountForm
-      title="Set up WorkCharter"
-      intro="Create the first admin account. You can add everyone else afterwards."
-      submitLabel="Finish setup"
+      title={t('account.setupTitle')}
+      intro={t('account.setupIntro')}
+      submitLabel={t('account.finishSetup')}
       pending={setup.isPending}
       error={setup.error}
       onSubmit={(values) => {
@@ -21,23 +22,29 @@ export function SetupPage() {
       }}
     >
       <Field
-        label="Setup code"
+        label={t('account.setupCode')}
         name="code"
         autoComplete="off"
         required
-        hint="Printed in the server log when WorkCharter starts."
+        hint={t('account.setupCodeHint')}
         error={errors.code}
       />
       <Field
-        label="Organisation name"
+        label={t('account.organisation')}
         name="organisationName"
         autoComplete="organization"
         required
         error={errors.organisationName}
       />
-      <Field label="Your name" name="name" autoComplete="name" required error={errors.name} />
       <Field
-        label="Email address"
+        label={t('account.yourName')}
+        name="name"
+        autoComplete="name"
+        required
+        error={errors.name}
+      />
+      <Field
+        label={t('common.emailAddress')}
         name="email"
         type="email"
         autoComplete="email"
@@ -45,12 +52,12 @@ export function SetupPage() {
         error={errors.email}
       />
       <Field
-        label="Password"
+        label={t('common.password')}
         name="password"
         type="password"
         autoComplete="new-password"
         required
-        hint={`At least ${PASSWORD_MIN_LENGTH} characters.`}
+        hint={t('common.passwordHint', { count: PASSWORD_MIN_LENGTH })}
         error={errors.password}
       />
     </AccountForm>

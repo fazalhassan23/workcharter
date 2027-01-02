@@ -42,6 +42,9 @@ browser ──HTTP──> app (NestJS: REST API + built React app) ──> db (P
   formatting in the browser, where HTML in them is never run.
 - Accounts are created by an admin. There is no public sign-up and no default password.
 - No telemetry.
+- The interface's words are in `apps/web/src/locales`, one file for each language, picked from
+  the browser's language with English filling any gap. Messages from the server and emails
+  are English only.
 - A live update says only that a project changed. Browsers then ask again, so the usual
   permission checks decide what each person sees. Because every viewer asks again, the
   server sends at most one update a second for a project, and a browser fetches one round

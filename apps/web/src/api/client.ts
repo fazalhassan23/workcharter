@@ -1,5 +1,6 @@
 import { apiErrorSchema } from '@workcharter/shared';
 import type { z } from 'zod';
+import { t } from '../i18n.js';
 
 export class ApiError extends Error {
   constructor(
@@ -46,10 +47,10 @@ export async function upload(path: string, file: File): Promise<void> {
 
 async function toError(response: Response): Promise<ApiError> {
   if (response.status === 429) {
-    return new ApiError(429, 'Too many attempts. Wait a minute and try again.');
+    return new ApiError(429, t('app.tooManyAttempts'));
   }
   const body = apiErrorSchema.safeParse(await response.json().catch(() => null));
   return body.success
     ? new ApiError(response.status, body.data.message, body.data.fields)
-    : new ApiError(response.status, 'Something went wrong. Please try again.');
+    : new ApiError(response.status, t('app.somethingWrong'));
 }

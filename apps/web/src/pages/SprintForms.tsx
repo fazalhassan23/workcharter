@@ -11,6 +11,7 @@ import { ErrorMessage } from '../components/ErrorMessage.js';
 import { Field } from '../components/Field.js';
 import { SelectField } from '../components/SelectField.js';
 import { button, secondaryButton } from '../components/styles.js';
+import { t } from '../i18n.js';
 
 export function NewSprintForm({ projectKey }: { projectKey: string }) {
   const create = useCreateSprint(projectKey);
@@ -25,12 +26,12 @@ export function NewSprintForm({ projectKey }: { projectKey: string }) {
 
   return (
     <form className="mt-10 max-w-md space-y-3" onSubmit={submit} noValidate>
-      <h2 className="text-lg font-medium">New sprint</h2>
+      <h2 className="text-lg font-medium">{t('sprints.new')}</h2>
       <ErrorMessage error={create.error} />
-      <Field label="Sprint name" name="name" autoComplete="off" error={errors.name} />
-      <Field label="Goal" name="goal" autoComplete="off" error={errors.goal} />
+      <Field label={t('sprints.name')} name="name" autoComplete="off" error={errors.name} />
+      <Field label={t('sprints.goal')} name="goal" autoComplete="off" error={errors.goal} />
       <button type="submit" className={secondaryButton} disabled={create.isPending}>
-        Create sprint
+        {t('sprints.create')}
       </button>
     </form>
   );
@@ -64,24 +65,25 @@ function Start({ projectKey, sprint }: Props) {
   return (
     <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={submit} noValidate>
       <Field
-        label="Start date"
+        label={t('common.startDate')}
         name="startDate"
         type="date"
         defaultValue={day(0)}
         error={errors.startDate}
       />
       <Field
-        label="End date"
+        label={t('sprints.endDate')}
         name="endDate"
         type="date"
         defaultValue={day(13)}
         error={errors.endDate}
       />
       <button type="submit" className={button} disabled={start.isPending}>
-        Start sprint
+        {t('sprints.start')}
       </button>
       <button type="button" className={secondaryButton} onClick={() => remove.mutate(sprint.id)}>
-        Delete<span className="sr-only"> {sprint.name}</span>
+        {t('common.delete')}
+        <span className="sr-only"> {sprint.name}</span>
       </button>
       <ErrorMessage error={start.error ?? remove.error} />
     </form>
@@ -101,8 +103,8 @@ function Close({ projectKey, sprint, sprints }: Props) {
 
   return (
     <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={submit}>
-      <SelectField label="Move unfinished items to" name="moveTo">
-        <option value="">Backlog</option>
+      <SelectField label={t('sprints.moveUnfinished')} name="moveTo">
+        <option value="">{t('common.backlog')}</option>
         {planned.map((other) => (
           <option key={other.id} value={other.id}>
             {other.name}
@@ -110,7 +112,7 @@ function Close({ projectKey, sprint, sprints }: Props) {
         ))}
       </SelectField>
       <button type="submit" className={button} disabled={close.isPending}>
-        Close sprint
+        {t('sprints.close')}
       </button>
       <ErrorMessage error={close.error} />
     </form>

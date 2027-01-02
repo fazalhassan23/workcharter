@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { secondaryButton } from './styles.js';
+import { t } from '../i18n.js';
 
 /** Draws a long list a part at a time, which keeps a big project quick to use. */
 export function usePart<T>(all: T[], size: number) {
@@ -14,7 +15,7 @@ export function usePart<T>(all: T[], size: number) {
         className={`${secondaryButton} mt-2`}
         onClick={() => setLimit(limit + size)}
       >
-        Show more ({hidden} left)
+        {t('list.showMore', { count: hidden })}
       </button>
     ),
   };
